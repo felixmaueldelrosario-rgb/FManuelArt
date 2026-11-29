@@ -57,6 +57,16 @@ button{font:inherit;color:inherit}
  .btn{min-height:38px;padding:4px 8px;font-size:13px}.btn small{display:none}
  #menu .btn{min-width:84px}#menu img{width:52px;height:40px}
 }
+/* Celular en horizontal (pantalla baja): barras finas en una sola línea para dejar el mapa libre. */
+@media (max-height:520px){
+ #top{padding:max(3px,env(safe-area-inset-top)) calc(max(8px,env(safe-area-inset-right)) + 128px) 3px max(10px,env(safe-area-inset-left));gap:8px}
+ #title{display:none}.res{margin-left:0;font-size:13px;gap:2px 12px}
+ #minimap{top:max(3px,env(safe-area-inset-top))}#minimap canvas{width:116px;height:58px}
+ #bar{flex-wrap:nowrap;padding:4px max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));gap:6px}
+ #sel{flex:1 1 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sel small{display:inline;margin-left:6px}
+ #ctx,#tools{flex-wrap:nowrap}.btn{min-height:34px;padding:3px 9px;font-size:13px}.btn small{display:none}
+ #toast{top:44px}
+}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 #bMenu{text-decoration:none;align-items:center}#bMenu:not([hidden]){display:inline-flex}
 </style>
@@ -82,6 +92,7 @@ button{font:inherit;color:inherit}
     <button class="btn" id="bArea" aria-pressed="false">Área</button>
     <button class="btn" id="bIdle" aria-keyshortcuts="I">Ociosos</button>
     <button class="btn" id="bHome" aria-keyshortcuts="H">Caney</button>
+    <button class="btn" id="bFull" aria-label="Pantalla completa" aria-pressed="false" hidden>⛶ Pantalla completa</button>
     <button class="btn" id="bHelp" aria-label="Controles">?</button>
     <a class="btn" id="bMenu" href="./index.html" hidden>Menú</a>
   </div>

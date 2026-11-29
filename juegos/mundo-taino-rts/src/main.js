@@ -691,5 +691,22 @@ updateVision(); drawMinimap(); renderHud();
 $('loading').remove();
 // Dentro de la app Mundo Taíno (instalada), un botón vuelve al menú de juegos.
 if (new URLSearchParams(location.search).has('app')) $('bMenu').hidden = false;
+// Pantalla completa: oculta las barras del navegador y, en el celular, intenta fijar la vista horizontal.
+{
+  const d = document, el = d.documentElement, b = $('bFull');
+  const can = d.fullscreenEnabled || d.webkitFullscreenEnabled;
+  const standalone = matchMedia('(display-mode: fullscreen)').matches;
+  const isFull = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  if (can && !standalone) b.hidden = false;
+  const sync = () => { const on = isFull(); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '⛶ Salir' : '⛶ Pantalla completa'; };
+  b.onclick = async () => {
+    try {
+      if (isFull()) { await (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+      await (el.requestFullscreen || el.webkitRequestFullscreen).call(el, { navigationUI: 'hide' });
+      if (screen.orientation && screen.orientation.lock && matchMedia('(pointer:coarse)').matches) screen.orientation.lock('landscape').catch(() => {});
+    } catch (e) { toast('Este visor no permite pantalla completa: abre el juego desde la app Mundo Taíno o en Chrome'); }
+  };
+  d.addEventListener('fullscreenchange', sync); d.addEventListener('webkitfullscreenchange', sync);
+}
 setTimeout(() => toast(portrait() ? 'Gira el teléfono para ver más del cacicazgo · «?» muestra los controles' : 'Toca a tus naborías y envíalas a pescar, lavar oro o cultivar · «?» muestra los controles'), 400);
 window.rts = { units, buildings, nodes, res, cam, map, cost, explored, command, setSelection, selected, iso, toScreen, startPlacing, confirmPlacing, upgrade, trainNaboria, caney: () => caney, firstConuco };
