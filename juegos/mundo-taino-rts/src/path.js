@@ -1,4 +1,4 @@
-// A* en 8 direcciones sobre la cuadrícula del mapa. `cost[i]` es el coste de entrar
+// A* en 4 direcciones sobre la cuadrícula del mapa. `cost[i]` es el coste de entrar
 // en la casilla i (Infinity si está bloqueada). No corta esquinas entre bloqueos.
 
 class Heap {
@@ -25,14 +25,16 @@ class Heap {
   }
 }
 
-const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]];
+// Solo los ejes de la cuadrícula: en isométrico se ven como diagonales de pantalla, que es
+// como lee bien el arte de perfil de las naborías (igual que en Yucayeque v2).
+const DIRS = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1]];
 
 export function findPath(cost, N, sx, sy, tx, ty) {
   const start = sy * N + sx, goal = ty * N + tx;
   if (!(cost[goal] < Infinity)) return null;
   if (start === goal) return [];
   const g = new Float32Array(N * N).fill(Infinity), from = new Int32Array(N * N).fill(-1), done = new Uint8Array(N * N);
-  const h = (x, y) => { const dx = Math.abs(x - tx), dy = Math.abs(y - ty); return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy); };
+  const h = (x, y) => Math.abs(x - tx) + Math.abs(y - ty);
   const open = new Heap();
   g[start] = 0; open.push(start, h(sx, sy));
   while (open.size) {
@@ -46,7 +48,9 @@ export function findPath(cost, N, sx, sy, tx, ty) {
       const n = y * N + x, c = cost[n];
       if (!(c < Infinity) || done[n]) continue;
       if (dx && dy && !(cost[cy * N + x] < Infinity && cost[y * N + cx] < Infinity)) continue;
-      const ng = g[cur] + len * c;
+      // Penaliza un poco cada giro: tramos rectos largos en vez de escalones (sin cambiar de lado a cada paso).
+      const pf = from[cur], turn = pf >= 0 && (cx - (pf % N) !== dx || cy - ((pf / N) | 0) !== dy) ? 0.35 : 0;
+      const ng = g[cur] + len * c + turn;
       if (ng < g[n]) { g[n] = ng; from[n] = cur; open.push(n, ng + h(x, y)); }
     }
   }

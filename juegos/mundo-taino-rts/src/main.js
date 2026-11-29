@@ -626,11 +626,13 @@ app.ticker.add((tk) => {
   for (const u of units) {
     if (u.path.length) {
       const t = u.path[0], dx = t.x - u.x, dy = t.y - u.y, d = Math.hypot(dx, dy);
-      const v = u.speed / Math.max(1, COST[tileAt(u.x, u.y)] || 1) * dt;
+      const v = u.speed / Math.max(1, COST[tileAt(u.x, u.y)] || 1) * dt, ox = u.x, oy = u.y;
       if (d <= v) { u.x = t.x; u.y = t.y; u.path.shift(); } else { u.x += dx / d * v; u.y += dy / d * v; }
       // Mira hacia donde avanza en pantalla; en marchas casi verticales conserva el lado.
       const sx = dx - dy; if (Math.abs(sx) > 0.25 * d) u.face = sx > 0 ? 1 : -1;
-      u.phase = (u.phase + v * 7) % (Math.PI * 2);
+      // Los pasos siguen lo que la figura avanza en pantalla: un ciclo de 8 cuadros cada 48 px.
+      const a0 = iso(ox, oy), a1 = iso(u.x, u.y);
+      u.phase = (u.phase + Math.hypot(a1.x - a0.x, a1.y - a0.y) * (Math.PI * 2 / 48)) % (Math.PI * 2);
       setWalkFrame(u, (Math.round(u.phase * 4 / Math.PI) % 8 + 8) % 8);
     } else if (u.task && !u.pending) taskStep(u, dt, time);
     else if (!u.pending && u.pose === null && u.body.texture !== WALK[u.kind][0]) setWalkFrame(u, 0);
