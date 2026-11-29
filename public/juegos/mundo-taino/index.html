@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mundo Taíno</title>
+<meta name="description" content="Juegos de estrategia de Mundo Taíno, la serie de FManuel Art sobre el pueblo taíno de Quisqueya.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#182b29">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mundo Taíno">
+<style>
+/* Portada de la app: mismo lenguaje que los juegos (verde caoba, guanín, Georgia + system-ui). */
+:root{--bg:#10292b;--panel:#182b29;--card:#1f3633;--gold:#c7a669;--gold2:#e6cc96;--ink:#f4e8cd;--mut:#c9bea4;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;min-height:100dvh;background:radial-gradient(ellipse 120% 60% at 50% 0%,#24504c 0%,var(--bg) 70%) no-repeat var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:22px}
+header{display:flex;gap:16px;align-items:center}
+header img{width:76px;height:76px;border-radius:18px;box-shadow:0 6px 18px #0006;flex:none}
+.eyebrow{color:var(--gold2);font:700 11px system-ui;letter-spacing:2.5px;text-transform:uppercase;margin:0}
+h1{font:normal clamp(30px,6vw,44px)/1.05 Georgia,serif;margin:2px 0 4px;text-wrap:balance}
+.lead{margin:0;color:var(--mut);max-width:60ch}
+.band{height:12px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cg fill='none' stroke='%23c7a669' stroke-width='1.2' opacity='.7'%3E%3Cpath d='M7 6a1.5 1.5 0 1 1 1.5 1.5a3.5 3.5 0 1 1-3.5-3.5'/%3E%3Ccircle cx='24' cy='6' r='4.3'/%3E%3Cpath d='M22 8.2h4'/%3E%3Cpath d='M36 9.5l4-7 4 7z'/%3E%3C/g%3E%3C/svg%3E") repeat-x left center/48px 12px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.game{display:flex;flex-direction:column;background:var(--card);border:1px solid #8b805b;border-radius:6px;overflow:hidden;color:inherit;text-decoration:none;transition:border-color .15s,transform .15s}
+.game:hover,.game:focus-visible{border-color:var(--gold2);transform:translateY(-2px)}
+.game:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.game img{width:100%;height:auto;aspect-ratio:720/440;object-fit:cover;display:block;max-width:100%}
+.game div{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.game h2{margin:0;font:normal 24px Georgia,serif}
+.game p{margin:0;color:var(--mut);font-size:15px}
+.tag{align-self:flex-start;border:1px solid #c7a66988;color:var(--gold2);border-radius:3px;padding:1px 8px;font-size:12px;font-weight:600}
+.play{margin-top:6px;align-self:flex-start;background:#725b35;border:1px solid #ddbd79;color:#fff2ce;border-radius:3px;padding:8px 16px;font-weight:700}
+#install{background:var(--panel);border:1px solid #b89e6188;border-left:3px solid #d0ad66;border-radius:3px;padding:14px 16px;display:none;gap:12px;align-items:center;flex-wrap:wrap}
+#install.on{display:flex}
+#install p{margin:0;flex:1 1 260px;color:var(--mut)}#install b{color:var(--ink)}
+#install button{appearance:none;font:inherit;font-weight:700;background:#725b35;border:1px solid #ddbd79;color:#fff2ce;border-radius:3px;padding:9px 16px;cursor:pointer;min-height:44px}
+#install button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+footer{color:#9f9780;font-size:13px}
+@media (prefers-reduced-motion:reduce){.game{transition:none}.game:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon-192.png" alt="" width="76" height="76">
+    <div>
+      <p class="eyebrow">FManuel Art · Serie Mundo Taíno</p>
+      <h1>Mundo Taíno</h1>
+      <p class="lead">Guía a los yucayeques de Quisqueya: cultiva, pesca, lava oro en los ríos y defiende tu cacicazgo.</p>
+    </div>
+  </header>
+  <div class="band" aria-hidden="true"></div>
+  <div id="install" role="region" aria-label="Instalar la app">
+    <p id="installText"><b>Instala Mundo Taíno en tu celular.</b> Tendrás su icono en la pantalla de inicio, se abrirá a pantalla completa y podrás jugar sin conexión.</p>
+    <button id="installBtn" hidden>Instalar</button>
+  </div>
+  <section class="games" aria-label="Juegos">
+    <a class="game" href="higuey.html?app=1">
+      <img src="higuey.jpg" alt="Isla del Cacicazgo de Higüey con el caney, bohíos, un conuco y el río Yuma" width="720" height="440">
+      <div><span class="tag">Estrategia en tiempo real · mejor en horizontal</span><h2>Cacicazgo de Higüey</h2>
+      <p>Explora el oriente de Quisqueya bajo la niebla, envía a tus naborías a pescar, lavar oro y cultivar, y levanta bohíos, batey y atalayas.</p><span class="play">Jugar</span></div>
+    </a>
+    <a class="game" href="yucayeque.html?app=1">
+      <img src="yucayeque.jpg" alt="Isla del yucayeque con el caney, un bohío, un conuco y gente trabajando" width="720" height="440">
+      <div><span class="tag">Construcción y guazábaras</span><h2>Yucayeque</h2>
+      <p>Haz crecer tu aldea con oficios, mejoras del cacicazgo y la crónica de hitos; prepara guerreros en el batey y gana guazábaras.</p><span class="play">Jugar</span></div>
+    </a>
+  </section>
+  <footer>Arte y diseño de FManuel Art. Los personajes de Mundo Taíno son figuras reales del pueblo taíno.</footer>
+</main>
+<script>
+// Registro del service worker: guarda los juegos para jugar sin conexión.
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+// Invitación a instalar: botón en Android/Chrome; instrucciones en iPhone.
+const standalone = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+const box = document.getElementById('install'), btn = document.getElementById('installBtn'), txt = document.getElementById('installText');
+let deferred = null;
+if (!standalone) {
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; btn.hidden = false; box.classList.add('on'); });
+  if (/iphone|ipad|ipod/i.test(navigator.userAgent)) { txt.innerHTML = '<b>Instala Mundo Taíno en tu iPhone:</b> toca el botón Compartir de Safari y luego «Añadir a pantalla de inicio».'; box.classList.add('on'); }
+}
+btn.addEventListener('click', async () => { if (!deferred) return; deferred.prompt(); const r = await deferred.userChoice; if (r.outcome === 'accepted') box.classList.remove('on'); deferred = null; });
+addEventListener('appinstalled', () => box.classList.remove('on'));
+</script>
+</body>
+</html>

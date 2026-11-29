@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build"
+    "build": "vite build",
+    "build:app": "vite build && cp dist/index.html mundo-taino-higuey.html && node ../build-app.mjs"
   },
   "dependencies": {
     "pixi.js": "8.22.0"

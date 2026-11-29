@@ -676,5 +676,7 @@ app.ticker.add((tk) => {
 
 updateVision(); drawMinimap(); renderHud();
 $('loading').remove();
+// Dentro de la app Mundo Taíno (instalada), un botón vuelve al menú de juegos.
+if (new URLSearchParams(location.search).has('app')) $('bMenu').hidden = false;
 setTimeout(() => toast(portrait() ? 'Gira el teléfono para ver más del cacicazgo · «?» muestra los controles' : 'Toca a tus naborías y envíalas a pescar, lavar oro o cultivar · «?» muestra los controles'), 400);
 window.rts = { units, buildings, nodes, res, cam, map, cost, explored, command, setSelection, selected, iso, toScreen, startPlacing, confirmPlacing, upgrade, trainNaboria, caney: () => caney, firstConuco };
