@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mundo Taíno · Cacicazgo de Higüey</title>
+<style>
+/* Mismo lenguaje que Yucayeque v2: verde caoba oscuro, filetes de guanín, Georgia + system-ui. */
+:root{--panel:#182b29f0;--panel2:#233935;--gold:#c7a669;--ink:#f4e8cd;--mut:#d0c6ae;--sel:#ffd65a;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#173f47;color:var(--ink);font:15px/1.4 system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#game{position:fixed;inset:0;display:block}
+button{font:inherit;color:inherit}
+.panel{position:fixed;background:var(--panel);border:1px solid #b89e6188;box-shadow:0 8px 20px #0a1c2040;z-index:2}
+#title{top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));padding:10px 16px;border-left:3px solid #d0ad66;max-width:min(60vw,340px)}
+#title small{display:block;color:#dac092;font:700 10px/1.6 system-ui;letter-spacing:2px;text-transform:uppercase}
+#title b{display:block;font:normal 21px Georgia,serif}
+#title span{color:var(--mut);font-size:13px}
+#minimap{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));padding:6px;cursor:pointer}
+#minimap canvas{display:block;width:224px;height:112px}
+#bar{left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));border-width:1px 0 0}
+#sel{flex:1 1 220px;min-width:0;font:normal 15px Georgia,serif}
+#sel small{display:block;color:var(--mut);font:12px system-ui}
+.grp{display:flex;gap:4px;align-items:center}
+.grp>span{color:#dac092;font:700 10px system-ui;letter-spacing:1.5px;text-transform:uppercase;margin-right:2px}
+.btn{appearance:none;border:1px solid #ab9665;border-radius:3px;background:#334642;min-height:42px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.btn[aria-pressed=true]{background:#725b35;border-color:#ddbd79;color:#fff2ce}
+.btn:hover{border-color:#f2d69b;filter:brightness(1.12)}
+.btn:focus-visible,#minimap:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#box{position:fixed;border:1.5px solid var(--sel);background:#ffd65a22;pointer-events:none;z-index:3;display:none}
+#toast{position:fixed;top:92px;left:50%;transform:translateX(-50%);background:#17312ff2;border:1px solid var(--gold);border-radius:3px;padding:8px 14px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;z-index:5;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+#help{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 32px));max-height:80dvh;overflow:auto;z-index:6;padding:18px 20px;display:none}
+#help.on{display:block}
+#help h2{margin:0 0 8px;font:normal 22px Georgia,serif}
+#help h3{margin:12px 0 4px;color:#dac092;font:700 11px system-ui;letter-spacing:2px;text-transform:uppercase}
+#help dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}#help dt{font-weight:700;color:var(--sel)}#help dd{margin:0;color:var(--mut)}
+#help .btn{margin-top:14px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font:normal 20px Georgia,serif;z-index:9;background:#173f47}
+@media (max-width:700px){#minimap canvas{width:150px;height:75px}#title{padding:7px 12px;max-width:calc(100vw - 200px)}#title small{display:none}#title b{font-size:17px}#title #explored{display:none}.grp>span{display:none}.btn{padding:6px 9px;font-size:13px}#sel{flex-basis:100%;text-align:center;font-size:14px}}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div id="loading">Preparando el Cacicazgo de Higüey…</div>
+<div id="title" class="panel"><small>Mundo Taíno · Prototipo de mapa</small><b>Cacicazgo de Higüey</b><span id="explored">Explorado 0%</span><span id="fps"></span></div>
+<div id="minimap" class="panel" tabindex="0" role="button" aria-label="Minimapa: toca para mover la vista"><canvas width="448" height="224"></canvas></div>
+<div id="bar" class="panel">
+  <div id="sel" role="status">Nada seleccionado<small>Toca una persona o usa «Seleccionar área»</small></div>
+  <div class="grp" role="group" aria-label="Formación"><span>Formación</span>
+    <button class="btn" data-form="linea" aria-pressed="true">Línea</button>
+    <button class="btn" data-form="cuna" aria-pressed="false">Cuña</button>
+    <button class="btn" data-form="dispersa" aria-pressed="false">Dispersa</button>
+  </div>
+  <div class="grp">
+    <button class="btn" id="bArea" aria-pressed="false">Seleccionar área</button>
+    <button class="btn" id="bAll">Todo el grupo</button>
+    <button class="btn" id="bHome">Al yucayeque</button>
+    <button class="btn" id="bHelp" aria-label="Controles">?</button>
+  </div>
+</div>
+<div id="box"></div>
+<div id="toast" role="status"></div>
+<div id="help" class="panel" role="dialog" aria-labelledby="helpT">
+  <h2 id="helpT">Cómo se juega este prototipo</h2>
+  <p style="margin:0;color:var(--mut)">Explora el cacicazgo con tus naborías y guerreros. Los ríos solo se cruzan por los vados; la sierra, el bosque y el manglar hacen el paso más lento.</p>
+  <h3>Con el dedo</h3>
+  <dl><dt>Arrastrar</dt><dd>Recorrer el mapa</dd><dt>Pellizcar</dt><dd>Acercar o alejar</dd><dt>Tocar persona</dt><dd>Seleccionarla</dd><dt>Tocar terreno</dt><dd>Enviar a los seleccionados allí</dd><dt>Seleccionar área</dt><dd>El siguiente arrastre marca un recuadro</dd><dt>Minimapa</dt><dd>Saltar a ese lugar</dd></dl>
+  <h3>Con ratón y teclado</h3>
+  <dl><dt>Clic / arrastrar</dt><dd>Seleccionar una persona / un recuadro (Mayús suma)</dd><dt>Clic derecho</dt><dd>Enviar a los seleccionados</dd><dt>Rueda · + −</dt><dd>Acercar o alejar</dd><dt>Flechas · WASD · bordes</dt><dd>Recorrer el mapa (también botón central)</dd><dt>Ctrl + 1…9 · 1…9</dt><dd>Guardar y recuperar grupos</dd><dt>F · H · Esc</dt><dd>Cambiar formación · volver al yucayeque · soltar selección</dd></dl>
+  <button class="btn" id="helpClose">Entendido</button>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
