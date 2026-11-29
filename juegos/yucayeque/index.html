@@ -109,7 +109,7 @@ button{font-family:inherit}</style></head><body>
 <canvas id="c" tabindex="-1" aria-label="Mapa de la aldea"></canvas>
 
 <div class="top" id="vtop">
-  <div class="title"><small>Mundo Taíno</small>Yucayeque</div>
+  <div class="title"><small id="phase">Mundo Taíno</small>Yucayeque</div>
   <div class="pill" role="group" aria-label="Sustento" title="Sustento"><span class="ic" data-i="sus"></span><span id="hs">0</span><small id="hcap"></small></div>
   <div class="pill" role="group" aria-label="Oro" title="Oro"><span class="ic" data-i="oro"></span><span id="ho">0</span></div>
   <div class="pill" role="group" aria-label="Constructores libres" title="Constructores libres"><span class="ic" data-i="nab"></span><span id="hn">1/2</span></div>
@@ -136,7 +136,7 @@ button{font-family:inherit}</style></head><body>
   <div class="pill" id="bStars" style="color:#ffd65a">☆☆☆</div>
 </div>
 <div class="bar" id="bbar" hidden>
-  <span class="hint" id="bHint">Elige una tropa y toca el terreno claro, fuera de la zona oscura, para desplegarla (mantén pulsado para soltar varias)</span>
+  <span class="hint" id="bHint">Elige una tropa y toca el terreno claro para desplegarla (mantén pulsado para soltar varias). Los defensores rivales llevan un banderín rojo.</span>
   <div id="chips"></div>
   <button class="btn d" id="bRet">Retirarse</button>
 </div>
@@ -169,17 +169,20 @@ const DEF={
  cemi:{n:'Cemí de Yúcahu',s:1,max:3,c:[[300,300,20],[650,650,40],[1300,1300,60]],hp:[110,160,220],boost:[.15,.25,.4],d:'Trigonolito de Yúcahu, espíritu de la yuca. Aumenta la producción de los conucos.'}};
 const LIM={bohio:[2,3,4],conuco:[2,3,4],batea:[1,2,3],batey:[1,1,1],atalaya:[1,2,3],cemi:[0,1,1],caney:[1,1,1]};
 const CAP=[1000,2500,5000];
+const PHASES=['Aldea','Pueblo','Cacicazgo'];
 const TR={
- guerrero:{n:'Guerrero',hp:95,dmg:13,rng:.8,spd:1.15,cd:1,cs:25,co:0,t:3,sp:1,lv:1,d:'Macana de madera dura. Cuerpo a cuerpo.'},
- flechero:{n:'Flechero',hp:45,dmg:9,rng:3,spd:1.2,cd:1.1,cs:30,co:10,t:4,sp:1,lv:1,d:'Arco y flecha. Ataca a distancia.'},
+ guerrero:{n:'Guerrero',hp:95,dmg:13,rng:.8,spd:1.15,cd:1,cs:25,co:0,t:3,sp:1,lv:1,d:'Macana de madera dura. Cuerpo a cuerpo. Fuerte contra edificios (+50%).'},
+ flechero:{n:'Flechero',hp:45,dmg:9,rng:3,spd:1.2,cd:1.1,cs:30,co:10,t:4,sp:1,lv:1,d:'Arco y flecha. Ataca a distancia. Fuerte contra defensores (+50%), débil si lo alcanzan.'},
  behique:{n:'Behique',hp:65,heal:11,rng:2.2,spd:.95,cd:1,cs:45,co:40,t:6,sp:2,lv:2,d:'Guía espiritual y sanador. Cura a los guerreros cercanos.'}};
+const NAB={n:'Naboría',hp:60,dmg:8,rng:.8,spd:1.1,cd:1,d:'Trabajador con su coa. Vuelve a casa al terminar; si cae, queda herido 5 minutos.'};
+const UT=k=>k==='naboria'?NAB:TR[k],UNITS=['guerrero','flechero','behique','naboria'];
 const RIV=[{n:'Yucayeque de la costa',d:1,ls:350,lo:180,lg:8},{n:'Yucayeque de la sierra',d:2,ls:800,lo:450,lg:12},{n:'Yucayeque del gran río',d:3,ls:1600,lo:1000,lg:16}];
 
 function fresh(){return{sus:400,oro:250,leg:0,army:{guerrero:0,flechero:0,behique:0},q:[],last:Date.now(),nid:4,b:[
  {id:1,t:'caney',gx:5,gy:5,lvl:1,end:0,st:0},{id:2,t:'bohio',gx:2,gy:7,lvl:1,end:0,st:0},{id:3,t:'conuco',gx:9,gy:3,lvl:1,end:0,st:60}]}}
 let S=null;try{S=JSON.parse(localStorage.getItem('yucayeque_v1'))}catch(e){}
 if(!S||!Array.isArray(S.b))S=fresh();
-S.best=Array.isArray(S.best)?S.best:[0,0,0];S.opt=Object.assign({snd:true,shake:true,calm:false},S.opt);
+S.best=Array.isArray(S.best)?S.best:[0,0,0];(S.workers||[]).forEach(w=>w.away=false);S.opt=Object.assign({snd:true,shake:true,calm:false},S.opt);
 const RMq=matchMedia('(prefers-reduced-motion: reduce)'),RM=()=>S.opt.calm||RMq.matches,calmCls=()=>document.documentElement.classList.toggle('calm',RM());
 calmCls();if(RMq.addEventListener)RMq.addEventListener('change',calmCls);
 const save=()=>{S.last=Date.now();try{localStorage.setItem('yucayeque_v1',JSON.stringify(S))}catch(e){}};
@@ -195,6 +198,7 @@ const busy=()=>S.b.filter(b=>b.end>now()).length;
 const bateyL=()=>{const b=S.b.find(b=>b.t=='batey');return b?eff(b):0};
 const armyCap=()=>bateyL()?DEF.batey.army[bateyL()-1]:0;
 const armyUsed=()=>Object.keys(TR).reduce((a,k)=>a+S.army[k]*TR[k].sp,0)+S.q.reduce((a,q)=>a+TR[q.k].sp,0);
+const nabFree=()=>roster().filter(w=>!w.away&&!(w.hurtUntil>now())),avail=k=>k==='naboria'?nabFree().length:S.army[k];
 const armyCount=()=>Object.keys(TR).reduce((a,k)=>a+S.army[k],0);
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return s>=60?Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'s':s+'s'};
 const cst=(s,o)=>`<span class="cost">${s?`<span class="s">${IC.sus}${s}</span>`:''}${o?`<span class="o">${IC.oro}${o}</span>`:''}${!s&&!o?'Gratis':''}</span>`;
@@ -624,8 +628,8 @@ function techPanel(){S.tech=S.tech||{};return '<p class="desc">Mejoras que el ca
   return '<div class="rcard"><b>'+T.n+'</b><span class="desc">'+T.d+'</span>'+(done?'<span class="stat" style="color:#a6ffa0">Aplicada</span>':'<span>'+cst(T.c[0],T.c[1])+'</span>'+(lock?'<span class="lock">Requiere Caney nivel '+T.lv+'</span>':'')+'<button class="btn g '+(lock||poor?'off':'')+'" data-tech="'+k+'">Encargar</button>')+'</div>'}).join('')+'</div>'}
 const trades={
  farm:{name:'Cultivo',person:'Agricultor',desc:'Trabaja la tierra con una coa. El sustento queda en el conuco para recogerlo.'},
- fish:{name:'Pesca',person:'Pescador',desc:'Camina al embarcadero, sube a la canoa y pesca con arpón en el banco del río. Cada 10 s entrega 6 de sustento al almacén.'},
- gold:{name:'Oro',person:'Buscador de oro',desc:'Lava arena en el banco de grava aurífera del río y entrega 3 de oro cada 10 s. Con una batea construida, la producción se acumula allí y mejora con su nivel.'},
+ fish:{name:'Pesca',person:'Pescador',desc:'Camina al embarcadero, sube a la canoa y pesca con arpón en el banco del río. Cada 10 s llena su cesta con 6 de sustento y la lleva a pie al caney.'},
+ gold:{name:'Oro',person:'Buscador de oro',desc:'Lava arena en el banco de grava aurífera del río y cada 10 s lleva 3 de oro a pie al caney. Con una batea construida, la producción se acumula allí y mejora con su nivel.'},
  craft:{name:'Talla',person:'Artesano de cemíes',desc:'Talla cemíes en el taller del caney. Cada pieza usa '+CARVE_ORO+' de oro, tarda 45 s (30 s con gubias) y suma 1 de Legado.'}
 };
 let chosenWorker=0;
@@ -656,7 +660,7 @@ function station(w){
 }
 function changeTrade(id,job){
  const w=roster()[id];if(!w||!Object.hasOwn(trades,job)||w.job===job)return;
- farmPaths.delete(w);riverPaths.delete(w);w.riverState='';w.farmTime=0;w.farmState='travel';w.job=job;w.site=0;w.time=0;save();
+ farmPaths.delete(w);riverPaths.delete(w);w.riverState='';w.farmTime=0;w.farmState='travel';w.job=job;w.site=0;w.time=0;w.carry=0;w.deliver=false;dropPaths.delete(w);save();
 }
 let fieldOrder=null;
 const farmPaths=new WeakMap();
@@ -719,7 +723,17 @@ function cultivate(w,target,seconds){
  b.st=Math.min(d.cap[l],b.st+labor*d.rate[l]*yieldFactor(b)*(1+cemiBoost())*techMul('farm'));
 }
 
-const riverPaths=new WeakMap();
+const riverPaths=new WeakMap(),dropPaths=new WeakMap();
+function dropPoint(){const c=caneyB();return{x:c.gx+1.5,y:c.gy+3.3}}
+function deliverTick(w,dt){
+ if(w.afloat){dt=riverTravel(w,landing,dt,true);if(w.afloat)return}
+ let nav=dropPaths.get(w);
+ if(!nav||nav.count!==S.b.length){nav={count:S.b.length,points:fieldPath(w,dropPoint())||[]};dropPaths.set(w,nav)}
+ moveRoute(w,nav.points,dt,false);
+ if(nav.points.length){w.walk=true;return}
+ const key=w.job==='fish'?'sus':'oro',put=Math.min(Math.max(0,capNow()-S[key]),w.carry||0),q=P(w.x,w.y);
+ S[key]+=put;if(put>0)FX.float.push({x:q.x,y:q.y-34,txt:'+'+Math.round(put),col:key==='oro'?'#ffd65a':'#f0c27c',t:0});
+ w.carry=0;w.deliver=false;w.walk=false;dropPaths.delete(w);riverPaths.delete(w)}
 function moveRoute(w,points,dt,onWater){
  let i=0;
  while(i<points.length){
@@ -764,11 +778,13 @@ function riverTravel(w,target,dt,returning=false){
 function workTick(dt){
  if(dt<=0)return;
  for(const w of roster()){
+  if(w.away||w.hurtUntil>now())continue;
   let available=dt;
   const target=station(w);
   if(w.afloat&&w.job!=='fish'){available=riverTravel(w,landing,available,true);if(w.afloat)continue}
   if(w.job==='farm'){cultivate(w,target,available);continue}
   let labor;
+  if(w.deliver&&(w.job==='fish'||w.job==='gold')){if(dt>5){deliverTick(w,0);w.afloat=false;const key=w.job==='fish'?'sus':'oro';S[key]=Math.min(capNow(),S[key]+(w.carry||0));w.carry=0;w.deliver=false}else{deliverTick(w,available);continue}}
   if(w.job==='fish'||w.job==='gold')labor=riverTravel(w,target,available);
   else{
    const dx=target.x-w.x,dy=target.y-w.y,dist=Math.hypot(dx,dy),travel=Math.min(available,dist/1.4);
@@ -784,7 +800,8 @@ function workTick(dt){
    w.time+=labor;while(w.time>=period&&S.oro>=CARVE_ORO){w.time-=period;S.oro-=CARVE_ORO;S.carvings=(S.carvings||0)+1;S.leg+=1}
    if(w.time>=period)w.time=period-.01;continue}
   w.time+=labor;const batches=Math.floor(w.time/period);w.time%=period;
-  {const key=w.job==='fish'?'sus':'oro';S[key]=Math.min(capNow(),S[key]+batches*(key==='sus'?6:3)*techMul(w.job))}
+  {const key=w.job==='fish'?'sus':'oro',amt=batches*(key==='sus'?6:3)*techMul(w.job);
+   if(dt>5)S[key]=Math.min(capNow(),S[key]+amt);else if(amt){w.carry=(w.carry||0)+amt;w.deliver=true;w.time=0}}
  }
 }
 const workIcons={};
@@ -800,12 +817,12 @@ function workerPanel(){
  const all=roster(),w=all[chosenWorker]||all[0],target=station(w),job=trades[w.job];
  const buttons=all.map(a=>'<button class="workerPick" data-person="'+a.id+'" aria-pressed="'+(a.id===w.id)+'">'+(a.id+1)+' · '+trades[a.job].person+'</button>').join('');
  const options=Object.entries(trades).map(([key,tr])=>'<button class="workerPick" data-trade="'+key+'" aria-pressed="'+(key===w.job)+'"><img alt="" width="44" height="41" src="'+workIcon(key)+'">'+tr.name+'</button>').join('');
- const status=w.riverState==='blocked'?'Sin paso hasta la ribera':w.riverState==='boat'?(w.job==='fish'?'En canoa hacia los peces':'Regresando al embarcadero'):w.riverState==='land'?(w.job==='fish'?'Caminando al embarcadero':'Caminando al lavadero de oro'):w.job==='farm'&&w.farmState==='blocked'?'Sin paso hasta este conuco':w.job==='farm'&&w.farmState==='prepare'?'Afirmando los pies y tomando la coa':w.walk?'En camino':target.wait?'Espera un conuco disponible':w.job==='craft'?(w.noOro?'Espera oro: cada cemí usa '+CARVE_ORO:'Tallando · '+Math.floor(w.time)+'/'+carvePeriod()+' s'):w.job==='fish'?'Pescando · '+Math.floor(w.time)+'/10 s':w.job==='gold'&&!target.b?'Lavando arena · '+Math.floor(w.time)+'/10 s':'Trabajando en '+DEF[target.b.t].n;
+ const status=w.hurtUntil>now()?'Herido en la guazábara · vuelve a trabajar en '+fmt((w.hurtUntil-now())/1000):w.deliver?'Lleva '+Math.round(w.carry)+(w.job==='fish'?' de sustento':' de oro')+' al caney':w.riverState==='blocked'?'Sin paso hasta la ribera':w.riverState==='boat'?(w.job==='fish'?'En canoa hacia los peces':'Regresando al embarcadero'):w.riverState==='land'?(w.job==='fish'?'Caminando al embarcadero':'Caminando al lavadero de oro'):w.job==='farm'&&w.farmState==='blocked'?'Sin paso hasta este conuco':w.job==='farm'&&w.farmState==='prepare'?'Afirmando los pies y tomando la coa':w.walk?'En camino':target.wait?'Espera un conuco disponible':w.job==='craft'?(w.noOro?'Espera oro: cada cemí usa '+CARVE_ORO:'Tallando · '+Math.floor(w.time)+'/'+carvePeriod()+' s'):w.job==='fish'?'Pescando · '+Math.floor(w.time)+'/10 s':w.job==='gold'&&!target.b?'Lavando arena · '+Math.floor(w.time)+'/10 s':'Trabajando en '+DEF[target.b.t].n;
  return '<p class="desc">Elige un naboría y asígnale un oficio. Cada bohío terminado incorpora dos trabajadores.</p><div class="workers">'+buttons+'</div><h3 style="margin:4px 0">Naboría '+(w.id+1)+' · '+job.person+'</h3><div class="workers">'+options+'</div><p>'+job.desc+'</p><div class="ready">'+status+'</div><p class="desc">Cemíes terminados en la aldea · '+(S.carvings||0)+' · Mejoras aplicadas · '+Object.keys(S.tech||{}).length+' de '+Object.keys(TECH).length+'</p><button class="btn g" data-act="field">Enviar a un conuco</button><button class="btn" data-act="locate">Ver en el mapa</button>';
 }
 
 function villageTick(dt){const t=now();
- S.b.forEach(b=>{if(b.end&&t>=b.end){b.end=0;toast(DEF[b.t].n+' · nivel '+b.lvl+' listo');snd('build');
+ S.b.forEach(b=>{if(b.end&&t>=b.end){b.end=0;toast(b.t==='caney'?'Nueva fase · '+PHASES[b.lvl-1]+': más edificios y mejoras disponibles':DEF[b.t].n+' · nivel '+b.lvl+' listo');snd('build');
   if(dt<5&&!RM()){b.pop=performance.now();const s=DEF[b.t].s,c=P(b.gx+s/2,b.gy+s/2);for(let k=0;k<14;k++)FX.parts.push({x:c.x+(Math.random()-.5)*s*24,y:c.y-10,vx:(Math.random()-.5)*50,vy:-60-Math.random()*60,l:.9,col:k%3?'#ffd65a':'#fff6e4',r:1.5+Math.random()*1.5})}}});
  while(S.q.length&&S.q[0].end&&t>=S.q[0].end){const q=S.q.shift();S.army[q.k]++;if(dt<5){const p=bateyPos();if(p)FX.float.push({x:p.x,y:p.y-40,txt:'+1 '+TR[q.k].n,col:'#a6ffa0',t:0});snd('coin')}if(S.q.length)S.q[0].end=q.end+TR[S.q[0].k].t*1000}
  if(S.q.length&&!S.q[0].end)S.q[0].end=t+TR[S.q[0].k].t*1000;
@@ -818,40 +835,53 @@ function genRival(d){const L=[],add=(t,lvl)=>{const s=DEF[t].s;for(let k=0;k<300
   if(!L.some(b=>overlap({gx:gx-1,gy:gy-1},s+2,b,DEF[b.t].s))){const hp=DEF[t].hp[lvl-1];L.push({t,gx,gy,lvl,hp,max:hp,cd:0,end:0});return}}};
  const cl=Math.min(3,d);L.push({t:'caney',gx:Math.floor((N-3)/2),gy:Math.floor((N-3)/2),lvl:cl,hp:DEF.caney.hp[cl-1],max:DEF.caney.hp[cl-1],cd:0,end:0});
  for(let i=0;i<d+1;i++)add('atalaya',cl);for(let i=0;i<d+1;i++)add('conuco',cl);for(let i=0;i<d;i++)add('batea',cl);for(let i=0;i<2;i++)add('bohio',cl);add('batey',cl);if(d>=2)add('cemi',cl-1);return L}
-function startWar(i){if(i>0&&S.best[i-1]<1){toast('Gana al menos 1 estrella contra el '+RIV[i-1].n+' para desbloquearlo');return}if(!armyCount()){toast('Prepara guerreros en el Batey primero');return}const r=RIV[i];
- B={r,L:genRival(r.d),U:[],PR:[],t:120,started:false,done:false,sel:Object.keys(TR).find(k=>S.army[k]>0),hold:0,held:false,ri:i,st0:0};
+function startWar(i){if(i>0&&S.best[i-1]<1){toast('Gana al menos 1 estrella contra el '+RIV[i-1].n+' para desbloquearlo');return}if(!armyCount()&&!nabFree().length){toast('Prepara guerreros en el Batey primero');return}const r=RIV[i];
+ B={r,L:genRival(r.d),U:[],PR:[],t:120,started:false,done:false,sel:Object.keys(TR).find(k=>S.army[k]>0)||'naboria',hold:0,held:false,ri:i,st0:0};
+ B.E=(()=>{const h=B.L.find(x=>x.t==='batey'),k0=B.L[0],c=h?bc(h):{x:k0.gx+1.5,y:k0.gy+DEF.caney.s+.7},n=2+r.d*2,hp=70+r.d*15;return Array.from({length:n},(_,i)=>({x:c.x+(i%3-1)*.7,y:c.y+(Math.floor(i/3)-.5)*.7,hp,max:hp,dmg:7+r.d*2,cd:0,ph:Math.random()*6,f:-1,home:{x:c.x,y:c.y}}))})();
  mode='battle';sel=null;placing=null;closeSheet();fit();showHUD();$('bName').textContent=r.n;snd('drum')}
-function deploy(gx,gy){if(!B||B.done)return;const k=B.sel;if(!k||S.army[k]<=0){toast('No quedan tropas de ese tipo');return}
+function deploy(gx,gy){if(!B||B.done)return;const k=B.sel;if(!k||avail(k)<=0){toast('No quedan tropas de ese tipo');return}
  if(gx<0||gy<0||gx>=N||gy>=N)return;
  if(B.L.some(b=>b.hp>0&&gx>b.gx-.6&&gx<b.gx+DEF[b.t].s+.6&&gy>b.gy-.6&&gy<b.gy+DEF[b.t].s+.6)){toast('Despliega en el terreno libre, fuera de la zona oscura');return}
- S.army[k]--;const T=TR[k];B.U.push({k,x:gx,y:gy,hp:T.hp,max:T.hp,cd:0,tg:null,ph:Math.random()*6,f:1});B.started=true;snd('tap');
- if(S.army[k]<=0){B.sel=Object.keys(TR).find(q=>S.army[q]>0)||k}}
+ let wid=null;if(k==='naboria'){const w=nabFree()[0];w.away=true;wid=w.id}else S.army[k]--;const T=UT(k);B.U.push({k,wid,x:gx,y:gy,hp:T.hp,max:T.hp,cd:0,tg:null,ph:Math.random()*6,f:1});B.started=true;snd('tap');
+ if(avail(k)<=0){B.sel=UNITS.find(q=>avail(q)>0)||k}}
+function foeDown(e){e.hp=0;const q=P(e.x,e.y);FX.float.push({x:q.x,y:q.y-20,txt:'✕',col:'#ffd65a',t:0});shake(.12)}
 const bc=b=>({x:b.gx+DEF[b.t].s/2,y:b.gy+DEF[b.t].s/2});
 const starsNow=()=>{const p=B.L.filter(b=>b.hp<=0).length/B.L.length;return(p>=.5)+(B.L[0].hp<=0)+(p>=1)};
 function hitBuilding(b,dmg){if(b.hp<=0)return;b.hp-=dmg;snd('hit');if(!RM())b.hit=.15;shake(.035);if(b.hp<=0){b.hp=0;snd('boom');shake(b===B.L[0]?.85:.5);const c=P(bc(b).x,bc(b).y);for(let k=0;k<18;k++)FX.parts.push({x:c.x,y:c.y-10,vx:(Math.random()-.5)*90,vy:-Math.random()*90,l:1,col:k%2?'#6e5a48':'#c9a06a',r:2+Math.random()*3})}}
 function battleTick(dt){if(!B||B.done)return;if(B.started)B.t-=dt;B.L.forEach(b=>{if(b.hit>0)b.hit-=dt});
- for(const u of B.U){if(u.hp<=0)continue;const T=TR[u.k];u.cd-=dt;
+ for(const u of B.U){if(u.hp<=0)continue;const T=UT(u.k);u.cd-=dt;
   if(u.k=='behique'){let best=null,bd=1e9,any=null,ad=1e9;for(const v of B.U){if(v===u||v.hp<=0)continue;const d=Math.hypot(v.x-u.x,v.y-u.y);if(v.hp<v.max&&d<bd){bd=d;best=v}if(d<ad){ad=d;any=v}}
    const tg=best||any;if(!tg)continue;const d=Math.hypot(tg.x-u.x,tg.y-u.y);
    if(best&&d<=T.rng){best.hp=Math.min(best.max,best.hp+T.heal*dt);if(u.cd<=0){u.cd=.5;const p=P(best.x,best.y);FX.parts.push({x:p.x,y:p.y-14,vx:0,vy:-30,l:1,col:'#8dff8a',r:2})}}
    else if(d>1){u.x+=(tg.x-u.x)/d*T.spd*dt;u.y+=(tg.y-u.y)/d*T.spd*dt;u.ph+=dt*10;u.f=(tg.x-u.x)-(tg.y-u.y)>=0?1:-1}continue}
+  {let foe=null,fd=u.k==='flechero'?T.rng:1.8;for(const e of B.E){if(e.hp<=0)continue;const d=Math.hypot(e.x-u.x,e.y-u.y);if(d<fd){fd=d;foe=e}}
+   if(foe){const dx=foe.x-u.x,dy=foe.y-u.y,d=Math.hypot(dx,dy)||1;u.f=dx-dy>=0?1:-1;
+    if(d>T.rng){u.x+=dx/d*T.spd*dt;u.y+=dy/d*T.spd*dt;u.ph+=dt*10}
+    else if(u.cd<=0){u.cd=T.cd;if(u.k==='flechero')B.PR.push({x:u.x,y:u.y,z:18,tx:foe.x,ty:foe.y,tz:14,t:0,dur:.4,tg:foe,dmg:T.dmg*1.5,unit:true});else{foe.hp-=T.dmg;snd('hit');if(foe.hp<=0)foeDown(foe)}}
+    continue}}
   if(!u.tg||u.tg.hp<=0){let bd=1e9;u.tg=null;for(const b of B.L){if(b.hp<=0)continue;const c=bc(b),d=Math.hypot(c.x-u.x,c.y-u.y);if(d<bd){bd=d;u.tg=b}}}
   const b=u.tg;if(!b)continue;const c=bc(b),dx=c.x-u.x,dy=c.y-u.y,dist=Math.hypot(dx,dy),d=dist-DEF[b.t].s*.45;u.f=dx-dy>=0?1:-1;
   if(d>T.rng){u.x+=dx/dist*T.spd*dt;u.y+=dy/dist*T.spd*dt;u.ph+=dt*10}
-  else if(u.cd<=0){u.cd=T.cd;if(u.k=='flechero')B.PR.push({x:u.x,y:u.y,z:18,tx:c.x,ty:c.y,tz:20,t:0,dur:.45,tg:b,dmg:T.dmg});else{hitBuilding(b,T.dmg);const p=P(u.x+dx/dist*.5,u.y+dy/dist*.5);FX.parts.push({x:p.x,y:p.y-16,vx:(Math.random()-.5)*40,vy:-40,l:.5,col:'#f4e6c8',r:2})}}}
+  else if(u.cd<=0){u.cd=T.cd;if(u.k=='flechero')B.PR.push({x:u.x,y:u.y,z:18,tx:c.x,ty:c.y,tz:20,t:0,dur:.45,tg:b,dmg:T.dmg});else{hitBuilding(b,T.dmg*(u.k==='guerrero'?1.5:1));const p=P(u.x+dx/dist*.5,u.y+dy/dist*.5);FX.parts.push({x:p.x,y:p.y-16,vx:(Math.random()-.5)*40,vy:-40,l:.5,col:'#f4e6c8',r:2})}}}
  for(const b of B.L){if(b.t!='atalaya'||b.hp<=0)continue;b.cd-=dt;if(b.cd>0)continue;const c=bc(b);let best=null,bd=DEF.atalaya.rng;
   for(const u of B.U){if(u.hp<=0)continue;const d=Math.hypot(u.x-c.x,u.y-c.y);if(d<bd){bd=d;best=u}}
   if(best){b.cd=1;B.PR.push({x:c.x,y:c.y,z:40+b.lvl*6,tx:best.x,ty:best.y,tz:14,t:0,dur:.5,tg:best,dmg:DEF.atalaya.dmg[b.lvl-1],enemy:true})}}
- for(const p of B.PR){p.t+=dt;if(p.t>=p.dur&&!p.hit){p.hit=true;if(p.tg.hp>0){if(p.enemy){p.tg.hp-=p.dmg;if(p.tg.hp<=0){p.tg.hp=0;const q=P(p.tg.x,p.tg.y);FX.float.push({x:q.x,y:q.y-20,txt:'✕',col:'#ff8a6a',t:0})}}else hitBuilding(p.tg,p.dmg)}}}
+ for(const p of B.PR){p.t+=dt;if(p.t>=p.dur&&!p.hit){p.hit=true;if(p.tg.hp>0){if(p.enemy){p.tg.hp-=p.dmg;if(p.tg.hp<=0){p.tg.hp=0;const q=P(p.tg.x,p.tg.y);FX.float.push({x:q.x,y:q.y-20,txt:'✕',col:'#ff8a6a',t:0})}}else if(p.unit){p.tg.hp-=p.dmg;if(p.tg.hp<=0)foeDown(p.tg)}else hitBuilding(p.tg,p.dmg)}}}
  B.PR=B.PR.filter(p=>!p.hit);
+ for(const e of B.E){if(e.hp<=0)continue;e.cd-=dt;let tg=null,td=3.2;
+  for(const u of B.U){if(u.hp<=0)continue;const d=Math.hypot(u.x-e.x,u.y-e.y);if(d<td&&Math.hypot(u.x-e.home.x,u.y-e.home.y)<5){td=d;tg=u}}
+  const gx=tg?tg.x:e.home.x,gy=tg?tg.y:e.home.y,dx=gx-e.x,dy=gy-e.y,d=Math.hypot(dx,dy);
+  if(tg&&d<=.8){e.f=dx-dy>=0?1:-1;if(e.cd<=0){e.cd=1;tg.hp-=e.dmg*(tg.k==='flechero'?1.5:1);snd('hit');if(tg.hp<=0){tg.hp=0;const q=P(tg.x,tg.y);FX.float.push({x:q.x,y:q.y-20,txt:'✕',col:'#ff8a6a',t:0})}}}
+  else if(d>.05){const m=Math.min(1.05*dt,d);e.x+=dx/d*m;e.y+=dy/d*m;e.ph+=dt*10;e.f=dx-dy>=0?1:-1}}
  if(B.held){B.hold-=dt;if(B.hold<=0&&downAt&&ptrs.size==1&&!drag){B.hold=.16;const g=toGrid(toWorld(downAt.x,downAt.y));deploy(g.x,g.y)}}
  {const st=starsNow();if(st>B.st0){B.st0=st;snd('win');shake(.25);toast('★ '+st+(st==1?' estrella ganada':' estrellas ganadas'));const e=$('bStars');e.classList.remove('bump');void e.offsetWidth;if(!RM())e.classList.add('bump')}}
  const alive=B.L.filter(b=>b.hp>0).length,ua=B.U.some(u=>u.hp>0);
- if(alive==0||B.t<=0||(B.started&&!ua&&armyCount()==0))finish()}
+ if(alive==0||B.t<=0||(B.started&&!ua&&armyCount()==0&&!nabFree().length))finish()}
 function finish(){B.done=true;const tot=B.L.length,dead=B.L.filter(b=>b.hp<=0).length,pct=dead/tot;let st=0;
  if(pct>=.5)st++;if(B.L[0].hp<=0)st++;if(pct>=1)st++;
  const cap=capNow(),gs=Math.max(0,Math.min(Math.round(B.r.ls*pct),cap-S.sus)),go=Math.max(0,Math.min(Math.round(B.r.lo*pct),cap-S.oro));
- S.sus+=gs;S.oro+=go;const lg=st?st*B.r.lg:-Math.min(3,S.leg);S.leg+=lg;const nb=st>S.best[B.ri];if(nb)S.best[B.ri]=st;B.res={st,pct,gs,go,lg,nb};snd(st?'win':'boom');save();openSheet('result')}
+ S.sus+=gs;S.oro+=go;const lg=st?st*B.r.lg:-Math.min(3,S.leg);let hurt=0;B.U.forEach(u=>{if(u.k!=='naboria')return;const w=roster()[u.wid];if(!w)return;w.away=false;if(u.hp<=0){w.hurtUntil=now()+300000;hurt++}});
+ S.leg+=lg;const nb=st>S.best[B.ri];if(nb)S.best[B.ri]=st;B.res={st,pct,gs,go,lg,nb,hurt};snd(st?'win':'boom');save();openSheet('result')}
 function goHome(){mode='village';B=null;closeSheet();fit();showHUD()}
 
 /* ---------- render ---------- */
@@ -868,10 +898,11 @@ function render(dt=1/60){ctx=ctx0;ctx.setTransform(dpr,0,0,dpr,0,0);const g=ctx.
   list.push({k:bt.gx+bt.gy+3.01,f:()=>{const tt=T0(),spots=[];for(let i=0;i<4;i++)for(let j=0;j<4;j++)spots.push([i,j]);spots.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1]));
    ks.slice(0,15).forEach((k,n)=>{const[i,j]=spots[n],p=P(bt.gx+.55+i*.63,bt.gy+.55+j*.63);fig(p.x,p.y,k,(i+j)%2?1:-1,tt*2+n,1)});
    if(tq){const[i,j]=spots[Math.min(15,ks.length)]||spots[15],p=P(bt.gx+.55+i*.63,bt.gy+.55+j*.63);ctx.globalAlpha=.45+.25*Math.sin(tt*6);fig(p.x,p.y,tq.k,1,0,1);ctx.globalAlpha=1}}})}}
- if(mode=='battle')B.U.forEach(u=>{if(u.hp>0)list.push({k:u.x+u.y,f:()=>{const p=P(u.x,u.y);fig(p.x,p.y,u.k,u.f,u.ph);if(u.hp<u.max)hpbar(p.x,p.y-38,u.hp/u.max,'#7cc47f')}})});
+ if(mode=='battle')B.E.forEach(e=>{if(e.hp>0)list.push({k:e.x+e.y,f:()=>{const p=P(e.x,e.y);ell(p.x,p.y,9,3.6,'rgba(200,55,40,.55)');fig(p.x,p.y,'guerrero',e.f,e.ph);ctx.strokeStyle='#3a2210';ctx.lineWidth=1.2;ln2(p.x-6,p.y-34,p.x-6,p.y-50);poly([{x:p.x-6,y:p.y-50},{x:p.x+5,y:p.y-46.5},{x:p.x-6,y:p.y-43}],'#d23b2a','#7a1a10',1);if(e.hp<e.max)hpbar(p.x,p.y-38,e.hp/e.max,'#e2553a')}})});
+ if(mode=='battle')B.U.forEach(u=>{if(u.hp>0)list.push({k:u.x+u.y,f:()=>{const p=P(u.x,u.y);fig(p.x,p.y,u.k==='naboria'?'farmWalk':u.k,u.f,u.ph);if(u.hp<u.max)hpbar(p.x,p.y-38,u.hp/u.max,'#7cc47f')}})});
  if(mode==='village'){
   const tt=T0(),fest=S.chapter===3,plaza=fest&&S.b.find(b=>b.t==='batey');
-  for(const w of roster()){
+  for(const w of roster()){if(w.away)continue;
    const p=P(w.x,w.y),farm=w.job==='farm',active=w.farmState==='work'||w.farmState==='prepare',working=!w.walk&&w.riverState!=='boat'&&w.riverState!=='blocked'&&(!farm||active);
    const phase=RM()?0:w.walk?(w.stride||0):farm?Math.max(0,(w.farmTime||0)-.85)*3:tt*2.8+w.id;
    list.push({k:w.x+w.y+.4,f:()=>{
@@ -887,7 +918,9 @@ function render(dt=1/60){ctx=ctx0;ctx.setTransform(dpr,0,0,dpr,0,0);const g=ctx.
       ctx.save();ctx.translate(p.x,p.y);ctx.scale(w.face||1,1);ctx.strokeStyle='#805a34';ctx.lineWidth=2.4;ln2(-4,-14,8+3*Math.sin(tt*4),4);ctx.restore();
      }
     }
-    fig(p.x,p.y,w.afloat?'fish':working?w.job:farm?'farmWalk':'civil',w.walk?(w.face||1):1,phase,farm?1.03:.9,w.id,farm?Math.min(1,(w.farmTime||0)/.85):1)
+    fig(p.x,p.y,w.afloat?'fish':working?w.job:farm?'farmWalk':'civil',w.walk?(w.face||1):1,phase,farm?1.03:.9,w.id,farm?Math.min(1,(w.farmTime||0)/.85):1);
+    if(w.carry>0){const by=p.y-38+(RM()?0:Math.abs(Math.sin(phase))*1.2);ell(p.x,by+2,5.5,2.4,'#5b3d22');ell(p.x,by,5,2,'#8a6236');ell(p.x,by-1.2,3.4,1.2,w.job==='gold'?'#f2cf63':'#9fc2b6')}
+    if(w.hurtUntil>now()){ctx.fillStyle='#fff6e4';ctx.font='700 11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText('✚',p.x,p.y-40)}
    }});
   }
   for(let i=0;i<(plaza?6:0);i++){
@@ -938,9 +971,9 @@ function refreshSheet(force){if(!sheetMode||(sheetPress&&!force))return;let t=''
   ${!bateyL()?`<button class="btn" data-act="buildbatey">${S.b.some(b=>b.t=='batey')?'El Batey está en obra':'Construir un Batey'}</button>`:''}
   ${q.length?`<div class="ready" style="flex-direction:column;align-items:stretch"><span class="stat">Preparando: ${TR[q[0].k].n} · ${fmt((q[0].end-now())/1000)}${q.length>1?` · total ${fmt(qWait())}`:''}</span><div class="pbar"><i style="width:${Math.round(100*Math.min(1,1-(q[0].end-now())/(TR[q[0].k].t*1000)))}%"></i></div><div class="qrow">${q.slice(0,12).map((x,i)=>`<img src="${ICON[x.k]}" alt="${TR[x.k].n}" class="${i?'':'cur'}">`).join('')}</div></div>`:(bateyL()?'<p class="desc">Toca una tropa para empezar a prepararla. Aparecerá en el Batey de tu aldea.</p>':'')}<div class="grid">`+Object.keys(TR).map(k=>{const T=TR[k],off=!bateyL()||bateyL()<T.lv||S.sus<T.cs||S.oro<T.co||armyUsed()+T.sp>armyCap();
    return`<button class="card ${off?'off':''}" data-tr="${k}"><img src="${ICON[k]}" alt=""><b>${T.n}</b>${cst(T.cs,T.co)}<span class="k">${bateyL()<T.lv?'Batey nivel '+T.lv:T.d}</span></button>`}).join('')+'</div>'}
- else if(sheetMode=='war'){t='Guazábara';h=`<p class="desc">Tropas listas: ${armyCount()}. Las tropas que despliegues no regresan.</p><div class="rv">`+RIV.map((r,i)=>`<div class="rcard"><b>${r.n}</b><span class="stars" style="font-size:18px;text-align:left">${'◆'.repeat(r.d)}<span class="no">${'◆'.repeat(3-r.d)}</span></span><span>Botín hasta ${cst(r.ls,r.lo)}</span><span class="desc">Legado +${r.lg} por estrella · Tu mejor: <span style="color:#ffd65a">${'★'.repeat(S.best[i])}</span><span style="color:#6a5a4a">${'★'.repeat(3-S.best[i])}</span></span>${i>0&&S.best[i-1]<1?`<span class="lock">Bloqueado: gana 1 estrella contra el ${RIV[i-1].n}</span>`:''}<button class="btn g ${armyCount()&&!(i>0&&S.best[i-1]<1)?'':'off'}" data-war="${i}">Atacar</button></div>`).join('')+'</div>'}
+ else if(sheetMode=='war'){t='Guazábara';h=`<p class="desc">Tropas listas: ${armyCount()} · Naborías disponibles: ${nabFree().length}. Las tropas no regresan; las naborías vuelven a casa y las que caen quedan heridas 5 minutos.</p><div class="rv">`+RIV.map((r,i)=>`<div class="rcard"><b>${r.n}</b><span class="stars" style="font-size:18px;text-align:left">${'◆'.repeat(r.d)}<span class="no">${'◆'.repeat(3-r.d)}</span></span><span>Botín hasta ${cst(r.ls,r.lo)}</span><span class="desc">Legado +${r.lg} por estrella · Tu mejor: <span style="color:#ffd65a">${'★'.repeat(S.best[i])}</span><span style="color:#6a5a4a">${'★'.repeat(3-S.best[i])}</span></span>${i>0&&S.best[i-1]<1?`<span class="lock">Bloqueado: gana 1 estrella contra el ${RIV[i-1].n}</span>`:''}<button class="btn g ${(armyCount()||nabFree().length)&&!(i>0&&S.best[i-1]<1)?'':'off'}" data-war="${i}">Atacar</button></div>`).join('')+'</div>'}
  else if(sheetMode=='info'&&sel){const b=sel,d=DEF[b.t],L=eff(b),bld=b.end>now();t=d.n;let st='';
-  if(b.t=='caney')st=`Almacén ${CAP[Math.max(0,L-1)]} por recurso · nivel máximo de la aldea ${Math.max(1,L)}`;
+  if(b.t=='caney')st=`Fase: ${PHASES[Math.max(1,L)-1]} · Almacén ${CAP[Math.max(0,L-1)]} por recurso · nivel máximo de la aldea ${Math.max(1,L)}`;
   if(b.t=='bohio')st='+1 constructor · +2 trabajadores de oficio';if(d.rate)st=`Produce ${Math.round(d.rate[b.lvl-1]*60)} por minuto · guarda hasta ${d.cap[b.lvl-1]} · ahora ${Math.floor(b.st)}`;
   if(b.t=='batey')st=`Capacidad del ejército ${d.army[Math.max(0,L-1)]}`;if(b.t=='atalaya')st=`Daño ${d.dmg[Math.max(0,L-1)]} por flecha · alcance ${d.rng} casillas`;if(b.t=='cemi')st=`+${Math.round(d.boost[Math.max(0,L-1)]*100)}% de Sustento en los conucos`;
   const nx=b.lvl<d.max?d.c[b.lvl]:null;
@@ -955,9 +988,9 @@ function refreshSheet(force){if(!sheetMode||(sheetPress&&!force))return;let t=''
 </div>`}
  else if(sheetMode=='opt'){t='Ajustes';const tg=(k,l,d)=>`<button class="btn d tog" data-opt="${k}" aria-pressed="${!!S.opt[k]}"><span>${l}<br><small class="desc">${d}</small></span><span class="st">${S.opt[k]?'Sí':'No'}</span></button>`,armed=performance.now()-resetArm<4000;
   h=tg('snd','Sonido','Tambores, golpes y monedas')+tg('shake','Temblor de pantalla','Sacudida al derribar edificios en la guazábara')+tg('calm','Reducir movimiento','Quita animaciones de fondo, temblores y destellos'+(RMq.matches?' (tu sistema ya lo pide)':''))
-  +`<h3 style="margin:6px 0 0;font:normal 18px Georgia,serif">Teclado</h3><dl class="keys"><dt>C · B · G</dt><dd>Construir · Batey · Guazábara</dd><dt>O · J · M</dt><dd>Oficios · Crónica · Mejoras del cacicazgo</dd><dt>Q · E</dt><dd>Recorrer los edificios de la aldea</dd><dt>Flechas</dt><dd>Mover la vista, o la construcción al colocarla</dd><dt>Intro</dt><dd>Colocar la construcción</dd><dt>+ · −</dt><dd>Acercar · alejar</dd><dt>1 · 2 · 3</dt><dd>Elegir tropa en la guazábara</dd><dt>Esc</dt><dd>Cerrar o cancelar</dd></dl>`
+  +`<h3 style="margin:6px 0 0;font:normal 18px Georgia,serif">Teclado</h3><dl class="keys"><dt>C · B · G</dt><dd>Construir · Batey · Guazábara</dd><dt>O · J · M</dt><dd>Oficios · Crónica · Mejoras del cacicazgo</dd><dt>Q · E</dt><dd>Recorrer los edificios de la aldea</dd><dt>Flechas</dt><dd>Mover la vista, o la construcción al colocarla</dd><dt>Intro</dt><dd>Colocar la construcción</dd><dt>+ · −</dt><dd>Acercar · alejar</dd><dt>1 · 2 · 3 · 4</dt><dd>Elegir tropa en la guazábara (4: naborías)</dd><dt>Esc</dt><dd>Cerrar o cancelar</dd></dl>`
   +`<button class="btn ${armed?'':'d'}" data-opt="reset">${armed?'Confirmar: borrar la aldea y empezar de cero':'Empezar una aldea nueva'}</button>`}
- else if(sheetMode=='result'&&B&&B.res){const r=B.res;t=r.st?'¡Victoria!':'Derrota';h=`<div class="stars">${'★'.repeat(r.st)}<span class="no">${'★'.repeat(3-r.st)}</span></div><p class="stat" style="text-align:center">${Math.round(r.pct*100)}% del yucayeque destruido</p>${r.nb?'<p class="stat" style="text-align:center;color:#a6ffa0">Nuevo récord contra este yucayeque</p>':''}
+ else if(sheetMode=='result'&&B&&B.res){const r=B.res;t=r.st?'¡Victoria!':'Derrota';h=`<div class="stars">${'★'.repeat(r.st)}<span class="no">${'★'.repeat(3-r.st)}</span></div><p class="stat" style="text-align:center">${Math.round(r.pct*100)}% del yucayeque destruido</p>${r.nb?'<p class="stat" style="text-align:center;color:#a6ffa0">Nuevo récord contra este yucayeque</p>':''}${r.hurt?'<p class="desc" style="text-align:center">'+r.hurt+(r.hurt>1?' naborías heridas: vuelven':' naboría herida: vuelve')+' a trabajar en 5 minutos</p>':''}
   <p style="text-align:center">Botín ${cst(r.gs,r.go)} · Legado ${r.lg>=0?'+':''}${r.lg}</p><div class="row" style="justify-content:center"><button class="btn g" data-act="home">Volver a la aldea</button></div>`}
  else{closeSheet();return}
  $('shT').textContent=t;if(force||h!==lastHTML){const a=document.activeElement,fi=shB.contains(a)?[...shB.querySelectorAll('button')].indexOf(a):-1;shB.innerHTML=h;lastHTML=h;
@@ -1013,10 +1046,10 @@ $('cancelField').onclick=()=>{fieldOrder=null;showHUD()};
 function showHUD(){const v=mode=='village';$('vtop').hidden=!v;$('vbar').hidden=!v||!!placing||fieldOrder!==null;$('fieldBar').hidden=!v||fieldOrder===null;$('pbar').hidden=!v||!placing;$('btop').hidden=v;$('bbar').hidden=v;hud()}
 function hud(){const village=mode==='village';$('chapter').hidden=!village||!!placing||fieldOrder!==null;$('chartText').hidden=!village||!!placing;
  if(placing){const prod=DEF[placing.t].rate;$('pbar').querySelector('.hint').textContent=prod?(yieldFactor(placing)>1?'Terreno favorable · +50% de producción':'Coloca en la zona iluminada para producir un 50% más'):'Toca el terreno para mover la construcción'}
- if(village){const i=chapterIndex();$('chapterName').textContent=chapters[i]?.name||'El pueblo se reúne';$('chapterStatus').textContent=i===3?'Victoria civil · Ver crónica':(chapterReady(i)?'Reclamar hito':'Hito '+(i+1)+' de 3')+'  ›';$('hs').textContent=Math.floor(S.sus);$('hcap').textContent='/'+capNow();$('ho').textContent=Math.floor(S.oro);$('hn').textContent=(builders()-busy())+'/'+builders();$('hl').textContent=S.leg;const g=goal();if($('goal').innerHTML!==g)$('goal').innerHTML=g}
+ if(village){const i=chapterIndex();$('chapterName').textContent=chapters[i]?.name||'El pueblo se reúne';$('chapterStatus').textContent=i===3?'Victoria civil · Ver crónica':(chapterReady(i)?'Reclamar hito':'Hito '+(i+1)+' de 3')+'  ›';$('hs').textContent=Math.floor(S.sus);$('hcap').textContent='/'+capNow();$('ho').textContent=Math.floor(S.oro);$('hn').textContent=(builders()-busy())+'/'+builders();$('hl').textContent=S.leg;$('phase').textContent='Mundo Taíno · '+PHASES[cL()-1];const g=goal();if($('goal').innerHTML!==g)$('goal').innerHTML=g}
  else if(B){$('bTime').textContent=fmt(B.t);const p=B.L.filter(b=>b.hp<=0).length/B.L.length;$('bPct').textContent=Math.round(p*100)+'%';
   const st=(p>=.5)+(B.L[0].hp<=0)+(p>=1);$('bStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
-  const html=Object.keys(TR).map(k=>`<button class="chip ${B.sel==k?'on':''} ${S.army[k]?'':'off'}" data-k="${k}"><img src="${ICON[k]}" alt="">${TR[k].n} ×${S.army[k]}</button>`).join('');if($('chips').innerHTML!==html)$('chips').innerHTML=html;$('bHint').hidden=B.started}}
+  const html=UNITS.map(k=>`<button class="chip ${B.sel==k?'on':''} ${avail(k)?'':'off'}" data-k="${k}"><img src="${ICON[k]||''}" alt="">${UT(k).n} ×${avail(k)}</button>`).join('');if($('chips').innerHTML!==html)$('chips').innerHTML=html;$('bHint').hidden=B.started}}
 
 /* ---------- entrada ---------- */
 const ptrs=new Map();let drag=false,pinch0=null,downAt=null;
@@ -1052,7 +1085,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=
  const ar={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[k];
  if(ar){e.preventDefault();if(placing){const s=DEF[placing.t].s;placing.gx=Math.max(0,Math.min(N-s,placing.gx+(k=='ArrowRight')-(k=='ArrowLeft')));placing.gy=Math.max(0,Math.min(N-s,placing.gy+(k=='ArrowDown')-(k=='ArrowUp')))}else{cam.x+=ar[0]*60/z;cam.y+=ar[1]*60/z;clampCam()}return}
  if(k=='Enter'&&placing&&!onBtn){e.preventDefault();confirmPlace();return}
- if(mode=='battle'){const i='123'.indexOf(k);if(i>=0&&B&&!B.done){B.sel=Object.keys(TR)[i];snd('tap');hud()}return}
+ if(mode=='battle'){const i='1234'.indexOf(k);if(i>=0&&B&&!B.done){B.sel=UNITS[i];snd('tap');hud()}return}
  if(placing)return;const lk=k.toLowerCase();
  if(lk=='c')$('bBuild').click();else if(lk=='b')$('bTrain').click();else if(lk=='g')$('bWar').click();else if(lk=='o')$('bWorkers').click();else if(lk=='j')$('chapter').click();else if(lk=='m')openTech();else if(lk=='q')cycle(-1);else if(lk=='e')cycle(1)});
 addEventListener('resize',resize);document.addEventListener('visibilitychange',save);addEventListener('pagehide',save);
@@ -1062,6 +1095,6 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;villageTick(dt);if(
  hudT+=dt;if(hudT>.25){hudT=0;hud();if(sheetMode&&sheetMode!='result')refreshSheet()}saveT+=dt;if(saveT>3){saveT=0;save()}requestAnimationFrame(loop)}
 window.yqTest={S:()=>S,view:()=>({z,cam,W,H}),bubble:id=>{const b=S.b.find(x=>x.id==id),p=bubbleAt(b,T0());return{x:(p.x-cam.x)*z+W/2,y:(p.y-cam.y)*z+H/2,shown:showBubble(b)}},center:id=>{const b=S.b.find(x=>x.id==id),s=DEF[b.t].s,p=P(b.gx+s/2,b.gy+s/2);return{x:(p.x-cam.x)*z+W/2,y:(p.y-10-cam.y)*z+H/2}},sheet:()=>sheetMode};
 {const off=Math.min(8*3600,(now()-(S.last||now()))/1000);if(off>1)villageTick(off)}
-artReady.then(()=>{for(const k of Object.keys(TR)){const c=document.createElement('canvas');c.width=c.height=60;const old=ctx;ctx=c.getContext('2d');fig(30,57,k,1,0,1.04);ctx=old;ICON[k]=c.toDataURL()}resize();showHUD();last=performance.now();requestAnimationFrame(loop)}).catch(()=>{resize();showHUD();toast('No se pudieron mostrar las ilustraciones');requestAnimationFrame(loop)});
+artReady.then(()=>{for(const k of UNITS){const c=document.createElement('canvas');c.width=c.height=60;const old=ctx;ctx=c.getContext('2d');fig(30,57,k==='naboria'?'farmWalk':k,1,0,1.04);ctx=old;ICON[k]=c.toDataURL()}resize();showHUD();last=performance.now();requestAnimationFrame(loop)}).catch(()=>{resize();showHUD();toast('No se pudieron mostrar las ilustraciones');requestAnimationFrame(loop)});
 }
 </script></body></html>
