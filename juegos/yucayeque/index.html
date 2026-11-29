@@ -7,20 +7,20 @@
 /* VOICE: estrategia cálida y ceremonial, un yucayeque vivo en una isla del Caribe
    IDEA: tablero isométrico como una maqueta tallada; paneles como tablas de caoba con borde de guanín
    PICTURE: la aldea misma (bohíos, caney, conucos, batey, cemí) ocupa toda la pantalla
-   COLOUR and TYPE: tierra/terracota/sepia, oro mate de guanín, acento verde cemí; Alegreya SC + Alegreya Sans
+   COLOUR and TYPE: tierra/terracota/sepia, oro mate de guanín, acento verde cemí; Georgia + system-ui
    LAYOUT: todo en una pantalla, HUD arriba, acciones abajo, hojas que suben desde abajo, sin scroll */
 :root{--pan:#2a1a0f;--gold:#cf9f4e;--ink:#f4e6c8;--mut:#c9b28a;--cemi:#7cc47f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#123b46;color:var(--ink);font:15px/1.3 'Alegreya Sans',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#123b46;color:var(--ink);font:15px/1.3 system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .top{position:fixed;top:0;left:0;right:0;display:flex;gap:6px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));align-items:center;pointer-events:none;flex-wrap:wrap;z-index:2}
 .top[hidden],.bar[hidden]{display:none}
-.title{margin-right:auto;font:800 19px 'Alegreya SC',serif;text-shadow:0 2px 0 #000a;letter-spacing:.3px}
+.title{margin-right:auto;font:800 19px Georgia,serif;text-shadow:0 2px 0 #000a;letter-spacing:.3px}
 .pill{display:flex;align-items:center;gap:5px;background:linear-gradient(#3d2617,#22140b);border:1.5px solid var(--gold);border-radius:20px;padding:2px 10px 2px 3px;font-weight:800;font-size:15px;box-shadow:0 2px 0 #0007;white-space:nowrap}
 .pill svg{width:24px;height:24px;flex:none}
 .pill small{font-weight:500;color:var(--mut);font-size:13px}
 .bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 8px max(10px,env(safe-area-inset-bottom));z-index:2;flex-wrap:wrap}
-.btn{appearance:none;border:2px solid var(--gold);background:linear-gradient(#c8682f,#8a3816);color:#fff6e4;font:800 15px 'Alegreya Sans',sans-serif;border-radius:14px;min-height:48px;padding:6px 14px;display:flex;align-items:center;gap:7px;box-shadow:0 3px 0 #4a1d0a,0 6px 14px #0006;cursor:pointer;white-space:nowrap}
+.btn{appearance:none;border:2px solid var(--gold);background:linear-gradient(#c8682f,#8a3816);color:#fff6e4;font:800 15px system-ui,sans-serif;border-radius:14px;min-height:48px;padding:6px 14px;display:flex;align-items:center;gap:7px;box-shadow:0 3px 0 #4a1d0a,0 6px 14px #0006;cursor:pointer;white-space:nowrap}
 .btn svg{width:26px;height:26px}
 .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #4a1d0a}
 .btn.g{background:linear-gradient(#61a04e,#33672a);box-shadow:0 3px 0 #1d3d16,0 6px 14px #0006}
@@ -32,7 +32,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#123b46;color:var(--in
 .sheet.on{transform:translate(-50%,0)}
 .sheet::before{content:"";position:absolute;inset:5px;border:1px solid #cf9f4e44;border-radius:13px 13px 0 0;pointer-events:none}
 .sh{display:flex;align-items:center;gap:10px}
-.sh h2{margin:0 auto 0 0;font:800 21px 'Alegreya SC',serif}
+.sh h2{margin:0 auto 0 0;font:800 21px Georgia,serif}
 .x{width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:#24150b;color:var(--ink);font-size:22px;cursor:pointer;flex:none}
 #shB{overflow:auto;display:flex;flex-direction:column;gap:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:7px}
@@ -50,10 +50,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#123b46;color:var(--in
 .stat{font-weight:700}
 .rv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
 .rcard{border:1.5px solid #7a5a32;border-radius:12px;padding:8px 10px;background:#24160c;display:flex;flex-direction:column;gap:4px}
-.rcard b{font:800 16px 'Alegreya SC',serif}
+.rcard b{font:800 16px Georgia,serif}
 .stars{font-size:38px;letter-spacing:6px;text-align:center;color:#ffd65a;text-shadow:0 3px 0 #6a3d0a}
 .stars .no{color:#4a3a2a;text-shadow:none}
-.chip{appearance:none;border:2px solid #7a5a32;background:#2a1a0f;border-radius:12px;color:var(--ink);font:800 14px 'Alegreya Sans';display:flex;flex-direction:column;align-items:center;padding:2px 8px 4px;min-width:62px;cursor:pointer}
+.chip{appearance:none;border:2px solid #7a5a32;background:#2a1a0f;border-radius:12px;color:var(--ink);font:600 14px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:2px 8px 4px;min-width:62px;cursor:pointer}
 .chip img{width:40px;height:40px}
 .chip.on{border-color:#ffd65a;background:#5a3a1a;box-shadow:0 0 12px #ffd65a66}
 .chip.off{opacity:.4}
@@ -63,7 +63,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#123b46;color:var(--in
 .fork{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:relative}
 .fork::before{content:"";position:absolute;left:50%;top:-6px;bottom:6px;border-left:2px dashed #cf9f4e66}
 .path{border:1.5px solid #7a5a32;border-radius:12px;padding:8px;background:#24160c;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;color:var(--ink);font:inherit;cursor:pointer}
-.path img{width:64px;height:50px;object-fit:contain}.path b{font:800 15px 'Alegreya SC',serif}.path .k{font-size:13px;color:var(--mut)}
+.path img{width:64px;height:50px;object-fit:contain}.path b{font:800 15px Georgia,serif}.path .k{font-size:13px;color:var(--mut)}
 .path.off{opacity:.55}.path:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ready{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1.5px solid #cf9f4e88;border-radius:12px;padding:6px 6px 6px 10px;background:#2e1d10}
 .warn{color:#ff9a7a;font-weight:700}
@@ -105,7 +105,7 @@ html,body{font:15px/1.4 system-ui,sans-serif;background:#183b40}
 @media(max-width:650px){.top{gap:7px;padding:8px 10px;min-height:49px}.top .title{display:none}.pill{font-size:13px;padding:4px 0 4px 7px}.gear{margin-left:auto}#chapter{top:59px;left:10px;padding:7px 12px}#chapter b{font-size:18px;margin:0}#chapter small{font-size:9px}#chartText{display:none}.bar{gap:5px}.bar .btn{padding:6px 9px;font-size:13px}.goal{font-size:13px}.sheet{max-height:74dvh}.sheet .row .btn{white-space:normal}.sheet{touch-action:pan-y}#shB{touch-action:pan-y}}
 @media(max-height:490px){#chapter{top:64px;padding:4px 10px}#chapter b{font-size:16px}#chapter span,#chartText{display:none}.bar{padding:4px}}
 .workerPick img{display:block;margin:auto}.workers{display:flex;flex-wrap:wrap;gap:6px}.workerPick{background:#243f39;color:#ece2cb;border:1px solid #867a5c;padding:8px 12px;border-radius:3px;min-height:40px;cursor:pointer}.workerPick[aria-pressed=true]{color:#fff2ce;background:#675535;border-color:#ddbd79}.workerPick:focus-visible{outline:2px solid white}@media(max-width:450px){#vbar .btn{font-size:12px;padding:6px}#vbar .btn svg{width:18px}}
-</style></head><body>
+button{font-family:inherit}</style></head><body>
 <canvas id="c" tabindex="-1" aria-label="Mapa de la aldea"></canvas>
 
 <div class="top" id="vtop">
@@ -116,9 +116,9 @@ html,body{font:15px/1.4 system-ui,sans-serif;background:#183b40}
   <div class="pill" role="group" aria-label="Legado" title="Legado"><span class="ic" data-i="leg"></span><span id="hl">0</span></div>
   <button class="pill gear" id="bOpt" aria-label="Ajustes" title="Ajustes"><span class="ic" data-i="gear"></span></button>
 </div>
-<button id="chapter"><small>Crónica de la aldea</small><b id="chapterName"></b><span id="chapterStatus"></span></button><i id="chartText">Mar Caribe</i><div class="bar" id="vbar">
+<button id="chapter" aria-keyshortcuts="J"><small>Crónica de la aldea</small><b id="chapterName"></b><span id="chapterStatus"></span></button><i id="chartText">Mar Caribe</i><div class="bar" id="vbar">
   <div class="goal" id="goal" role="status"></div>
-  <button class="btn" id="bWorkers">Oficios</button>
+  <button class="btn" id="bWorkers" aria-keyshortcuts="O"><span class="ic" data-i="nab"></span>Oficios</button>
   <button class="btn" id="bBuild" aria-keyshortcuts="C"><span class="ic" data-i="build"></span>Construir</button>
   <button class="btn" id="bTrain" aria-keyshortcuts="B"><span class="ic" data-i="batey"></span>Batey</button>
   <button class="btn g" id="bWar" aria-keyshortcuts="G"><span class="ic" data-i="war"></span>Guazábara</button>
@@ -427,7 +427,8 @@ function hpbar(x,y,f,col){ctx.fillStyle='#000a';ctx.fillRect(x-14,y,28,4);ctx.fi
 
 /* ---------- escenario ---------- */
 const PALMS=[];for(let gx=-1;gx<=N;gx++)for(let gy=-1;gy<=N;gy++){if(gx>=0&&gy>=0&&gx<N&&gy<N)continue;if(rnd(gx*31+gy*17)<.45)PALMS.push({gx,gy,h:42+rnd(gx+gy*5)*22,l:rnd(gx*3+gy)>.5?1:-1})}
-function palm(p){const b=P(p.gx+.5,p.gy+.5),tx=b.x+p.l*10,ty=b.y-p.h;ell(b.x+10,b.y+3,12,5,'rgba(0,0,0,.2)');
+function palm(p){const b=P(p.gx+.5,p.gy+.5);if(!p.spr){const c=document.createElement('canvas');c.width=256;c.height=208;const old=ctx;ctx=c.getContext('2d');ctx.scale(2,2);ctx.translate(64-b.x,96-b.y);palmDraw(p);ctx=old;p.spr=c}ctx.drawImage(p.spr,b.x-64,b.y-96,128,104)}
+function palmDraw(p){const b=P(p.gx+.5,p.gy+.5),tx=b.x+p.l*10,ty=b.y-p.h;ell(b.x+10,b.y+3,12,5,'rgba(0,0,0,.2)');
  ctx.strokeStyle='#6e4b2a';ctx.lineWidth=5;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.quadraticCurveTo(b.x+p.l*2,b.y-p.h*.6,tx,ty);ctx.stroke();ctx.strokeStyle='#8a6438';ctx.lineWidth=1.5;for(let k=1;k<7;k++){const t=k/7;const x=b.x+(tx-b.x)*t*t,y=b.y+(ty-b.y)*t;ln2(x-2,y,x+2,y-1)}
  const t=T0();for(let k=0;k<7;k++){const a=k/7*Math.PI*2+Math.sin(t+p.gx)*.05;const ex=tx+Math.cos(a)*26,ey=ty+Math.sin(a)*10+8;ctx.strokeStyle=k%2?'#2f6b2a':'#3f8a35';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(tx,ty);ctx.quadraticCurveTo((tx+ex)/2,ty-10,ex,ey);ctx.stroke()}
  for(let j=0;j<9;j++){
@@ -577,7 +578,7 @@ function canPlace(t,gx,gy){const s=DEF[t].s;if(gx<0||gy<0||gx+s>N||gy+s>N)return
 function count(t){return S.b.filter(b=>b.t==t).length}
 function whyNot(t){const d=DEF[t],c=d.c[0],lim=LIM[t][cL()-1];
  if(count(t)>=lim)return lim==0?'Requiere Caney nivel 2':'Límite alcanzado: mejora el Caney';
- if(busy()>=builders())return'Todas las naborías están ocupadas';
+ if(busy()>=builders())return'Todos los constructores están ocupados';
  if(S.sus<c[0])return'Falta Sustento';if(S.oro<c[1])return'Falta Oro';return''}
 function startPlace(t){const w=whyNot(t);if(w){toast(w);return}const s=DEF[t].s;let best=null,bd=1e9;
  for(let gx=0;gx<=N-s;gx++)for(let gy=0;gy<=N-s;gy++)if(canPlace(t,gx,gy)){const g=toGrid(cam),d=Math.hypot(gx+s/2-g.x,gy+s/2-g.y);if(d<bd){bd=d;best={gx,gy}}}
@@ -586,7 +587,7 @@ function confirmPlace(){const p=placing;if(!p)return;if(!canPlace(p.t,p.gx,p.gy)
  const c=DEF[p.t].c[0];S.sus-=c[0];S.oro-=c[1];S.b.push({id:S.nid++,t:p.t,gx:p.gx,gy:p.gy,lvl:1,end:now()+c[2]*1000,st:0});placing=null;snd('drum');{const s=DEF[p.t].s;for(let k=0;k<12;k++){const q=P(p.gx+Math.random()*s,p.gy+Math.random()*s);FX.parts.push({x:q.x,y:q.y,vx:(Math.random()-.5)*40,vy:-20-Math.random()*30,l:.6,col:'#d6bd84',r:2+Math.random()*2})}}showHUD();save()}
 function upgrade(b){const d=DEF[b.t];if(b.end>now())return;if(b.lvl>=d.max){toast('Nivel máximo');return}
  if(b.t!='caney'&&b.lvl>=cL()){toast('Mejora primero el Caney del cacique');return}
- if(busy()>=builders()){toast('Todas las naborías están ocupadas');return}
+ if(busy()>=builders()){toast('Todos los constructores están ocupados');return}
  const c=d.c[b.lvl];if(S.sus<c[0]||S.oro<c[1]){toast(S.sus<c[0]?'Falta Sustento':'Falta Oro');return}
  S.sus-=c[0];S.oro-=c[1];b.lvl++;b.end=now()+c[2]*1000;snd('drum');save();refreshSheet(true)}
 const RES={sus:'Sustento',oro:'Oro'},donde=b=>b.t=='conuco'?'el conuco':'la batea';
@@ -608,11 +609,24 @@ function train(k){const T=TR[k],bt=S.b.find(b=>b.t=='batey');if(!bateyL()){toast
  if(armyUsed()+T.sp>armyCap()){toast('El batey está lleno');return}if(S.sus<T.cs||S.oro<T.co){toast(S.sus<T.cs?'Falta Sustento':'Falta Oro');return}
  S.sus-=T.cs;S.oro-=T.co;S.q.push({k,end:S.q.length?0:now()+T.t*1000});snd('drum');hud();
  const p=bateyPos();if(p)FX.float.push({x:p.x,y:p.y-30,txt:'−'+T.cs,col:'#f0c27c',t:0});toast(`${T.n} en preparación en el Batey · listo en ${fmt(qWait())}`);save()}
+const TECH={
+ coa:{n:'Coa endurecida al fuego',d:'Coas de madera templadas al fuego que abren mejor los montones. +25% de sustento en los conucos.',c:[150,60],lv:1,job:'farm'},
+ nasa:{n:'Nasas de bejuco',d:'Trampas tejidas para los bancos del río. +25% de pesca.',c:[120,40],lv:1,job:'fish'},
+ bateas:{n:'Bateas de caoba',d:'Bateas más anchas y lisas que retienen más polvo de oro. +25% de oro.',c:[220,120],lv:2,job:'gold'},
+ gubia:{n:'Gubias de piedra pulida',d:'Herramientas de talla más finas: cada cemí se termina en 30 s en lugar de 45 s.',c:[200,160],lv:2,job:'craft'}};
+const techMul=job=>Object.keys(TECH).some(k=>TECH[k].job===job&&S.tech&&S.tech[k])&&job!=='craft'?1.25:1;
+const carvePeriod=()=>S.tech&&S.tech.gubia?30:45,CARVE_ORO=10;
+function research(k){const T=TECH[k];S.tech=S.tech||{};if(S.tech[k])return;if(cL()<T.lv){toast('Requiere Caney nivel '+T.lv);return}
+ if(S.sus<T.c[0]||S.oro<T.c[1]){toast(S.sus<T.c[0]?'Falta Sustento':'Falta Oro');return}
+ S.sus-=T.c[0];S.oro-=T.c[1];S.tech[k]=1;snd('win');save();hud();refreshSheet(true);toast('Mejora lista · '+T.n)}
+function openTech(){if(mode!=='village')return;sel=null;openSheet('tech')}
+function techPanel(){S.tech=S.tech||{};return '<p class="desc">Mejoras que el cacique encarga a los artesanos del yucayeque. Se pagan una vez y duran para siempre.</p><div class="rv">'+Object.entries(TECH).map(([k,T])=>{const done=S.tech[k],lock=cL()<T.lv,poor=S.sus<T.c[0]||S.oro<T.c[1];
+  return '<div class="rcard"><b>'+T.n+'</b><span class="desc">'+T.d+'</span>'+(done?'<span class="stat" style="color:#a6ffa0">Aplicada</span>':'<span>'+cst(T.c[0],T.c[1])+'</span>'+(lock?'<span class="lock">Requiere Caney nivel '+T.lv+'</span>':'')+'<button class="btn g '+(lock||poor?'off':'')+'" data-tech="'+k+'">Encargar</button>')+'</div>'}).join('')+'</div>'}
 const trades={
  farm:{name:'Cultivo',person:'Agricultor',desc:'Trabaja la tierra con una coa. El sustento queda en el conuco para recogerlo.'},
  fish:{name:'Pesca',person:'Pescador',desc:'Camina al embarcadero, sube a la canoa y pesca con arpón en el banco del río. Cada 10 s entrega 6 de sustento al almacén.'},
  gold:{name:'Oro',person:'Buscador de oro',desc:'Lava arena en el banco de grava aurífera del río y entrega 3 de oro cada 10 s. Con una batea construida, la producción se acumula allí y mejora con su nivel.'},
- craft:{name:'Talla',person:'Artesano de cemíes',desc:'Talla una pieza en el taller del caney. Cada 45 s termina un cemí y suma 1 de Legado.'}
+ craft:{name:'Talla',person:'Artesano de cemíes',desc:'Talla cemíes en el taller del caney. Cada pieza usa '+CARVE_ORO+' de oro, tarda 45 s (30 s con gubias) y suma 1 de Legado.'}
 };
 let chosenWorker=0;
 function roster(){
@@ -702,7 +716,7 @@ function cultivate(w,target,seconds){
  const contact=.85+Math.PI/3;
  const labor=Math.max(0,w.farmTime-contact)-Math.max(0,old-contact);
  const b=target.b,l=b.lvl-1,d=DEF.conuco;
- b.st=Math.min(d.cap[l],b.st+labor*d.rate[l]*yieldFactor(b)*(1+cemiBoost()));
+ b.st=Math.min(d.cap[l],b.st+labor*d.rate[l]*yieldFactor(b)*(1+cemiBoost())*techMul('farm'));
 }
 
 const riverPaths=new WeakMap();
@@ -763,12 +777,14 @@ function workTick(dt){
   if(labor<=0||target.wait)continue;
   if(target.b){
    const b=target.b,d=DEF[b.t],l=b.lvl-1;
-   b.st=Math.min(d.cap[l],b.st+labor*d.rate[l]*yieldFactor(b)*(w.job==='farm'?1+cemiBoost():1));continue;
+   b.st=Math.min(d.cap[l],b.st+labor*d.rate[l]*yieldFactor(b)*(w.job==='farm'?1+cemiBoost():1)*techMul(w.job));continue;
   }
-  const craft=w.job==='craft',period=craft?45:10;
+  const craft=w.job==='craft',period=craft?carvePeriod():10;
+  if(craft){w.noOro=S.oro<CARVE_ORO;if(w.noOro){w.time=Math.min(w.time,period-.01);continue}
+   w.time+=labor;while(w.time>=period&&S.oro>=CARVE_ORO){w.time-=period;S.oro-=CARVE_ORO;S.carvings=(S.carvings||0)+1;S.leg+=1}
+   if(w.time>=period)w.time=period-.01;continue}
   w.time+=labor;const batches=Math.floor(w.time/period);w.time%=period;
-  if(craft){S.carvings=(S.carvings||0)+batches;S.leg+=batches}
-  else {const key=w.job==='fish'?'sus':'oro';S[key]=Math.min(capNow(),S[key]+batches*(key==='sus'?6:3))}
+  {const key=w.job==='fish'?'sus':'oro';S[key]=Math.min(capNow(),S[key]+batches*(key==='sus'?6:3)*techMul(w.job))}
  }
 }
 const workIcons={};
@@ -784,8 +800,8 @@ function workerPanel(){
  const all=roster(),w=all[chosenWorker]||all[0],target=station(w),job=trades[w.job];
  const buttons=all.map(a=>'<button class="workerPick" data-person="'+a.id+'" aria-pressed="'+(a.id===w.id)+'">'+(a.id+1)+' · '+trades[a.job].person+'</button>').join('');
  const options=Object.entries(trades).map(([key,tr])=>'<button class="workerPick" data-trade="'+key+'" aria-pressed="'+(key===w.job)+'"><img alt="" width="44" height="41" src="'+workIcon(key)+'">'+tr.name+'</button>').join('');
- const status=w.riverState==='blocked'?'Sin paso hasta la ribera':w.riverState==='boat'?(w.job==='fish'?'En canoa hacia los peces':'Regresando al embarcadero'):w.riverState==='land'?(w.job==='fish'?'Caminando al embarcadero':'Caminando al lavadero de oro'):w.job==='farm'&&w.farmState==='blocked'?'Sin paso hasta este conuco':w.job==='farm'&&w.farmState==='prepare'?'Afirmando los pies y tomando la coa':w.walk?'En camino':target.wait?'Espera un conuco disponible':w.job==='craft'?'Tallando · '+Math.floor(w.time)+'/45 s':w.job==='fish'?'Pescando · '+Math.floor(w.time)+'/10 s':w.job==='gold'&&!target.b?'Lavando arena · '+Math.floor(w.time)+'/10 s':'Trabajando en '+DEF[target.b.t].n;
- return '<p class="desc">Elige un naboría y asígnale un oficio. Cada bohío terminado incorpora dos trabajadores.</p><div class="workers">'+buttons+'</div><h3 style="margin:4px 0">Naboría '+(w.id+1)+' · '+job.person+'</h3><div class="workers">'+options+'</div><p>'+job.desc+'</p><div class="ready">'+status+'</div><p class="desc">Cemíes terminados en la aldea · '+(S.carvings||0)+'</p><button class="btn g" data-act="field">Enviar a un conuco</button><button class="btn" data-act="locate">Ver en el mapa</button>';
+ const status=w.riverState==='blocked'?'Sin paso hasta la ribera':w.riverState==='boat'?(w.job==='fish'?'En canoa hacia los peces':'Regresando al embarcadero'):w.riverState==='land'?(w.job==='fish'?'Caminando al embarcadero':'Caminando al lavadero de oro'):w.job==='farm'&&w.farmState==='blocked'?'Sin paso hasta este conuco':w.job==='farm'&&w.farmState==='prepare'?'Afirmando los pies y tomando la coa':w.walk?'En camino':target.wait?'Espera un conuco disponible':w.job==='craft'?(w.noOro?'Espera oro: cada cemí usa '+CARVE_ORO:'Tallando · '+Math.floor(w.time)+'/'+carvePeriod()+' s'):w.job==='fish'?'Pescando · '+Math.floor(w.time)+'/10 s':w.job==='gold'&&!target.b?'Lavando arena · '+Math.floor(w.time)+'/10 s':'Trabajando en '+DEF[target.b.t].n;
+ return '<p class="desc">Elige un naboría y asígnale un oficio. Cada bohío terminado incorpora dos trabajadores.</p><div class="workers">'+buttons+'</div><h3 style="margin:4px 0">Naboría '+(w.id+1)+' · '+job.person+'</h3><div class="workers">'+options+'</div><p>'+job.desc+'</p><div class="ready">'+status+'</div><p class="desc">Cemíes terminados en la aldea · '+(S.carvings||0)+' · Mejoras aplicadas · '+Object.keys(S.tech||{}).length+' de '+Object.keys(TECH).length+'</p><button class="btn g" data-act="field">Enviar a un conuco</button><button class="btn" data-act="locate">Ver en el mapa</button>';
 }
 
 function villageTick(dt){const t=now();
@@ -886,16 +902,16 @@ function render(dt=1/60){ctx=ctx0;ctx.setTransform(dpr,0,0,dpr,0,0);const g=ctx.
   if(sel.t=='atalaya'){const c=P(sel.gx+1,sel.gy+1),r=DEF.atalaya.rng;ctx.strokeStyle='rgba(255,240,200,.7)';ctx.setLineDash([6,5]);ctx.beginPath();ctx.ellipse(c.x,c.y,r*TW/2*Math.SQRT2,r*TH/2*Math.SQRT2,0,0,7);ctx.stroke();ctx.setLineDash([])}}
  const lbl=Math.max(11,11/z*.8),bk=bubbleK();
  if(mode=='village')S.b.forEach(b=>{const d=DEF[b.t],c=P(b.gx+d.s/2,b.gy+d.s/2);
-  if(b.end>now()){const tot=d.c[b.lvl-1][2]*1000,f=1-(b.end-now())/tot;hpbar(c.x,c.y-58,f,'#ffd65a');ctx.font=`800 ${lbl}px Alegreya Sans,sans-serif`;ctx.textAlign='center';ctx.fillStyle='#000a';ctx.fillText(fmt((b.end-now())/1000),c.x+1,c.y-62);ctx.fillStyle='#fff6e4';ctx.fillText(fmt((b.end-now())/1000),c.x,c.y-63)}
+  if(b.end>now()){const tot=d.c[b.lvl-1][2]*1000,f=1-(b.end-now())/tot;hpbar(c.x,c.y-58,f,'#ffd65a');ctx.font=`800 ${lbl}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillStyle='#000a';ctx.fillText(fmt((b.end-now())/1000),c.x+1,c.y-62);ctx.fillStyle='#fff6e4';ctx.fillText(fmt((b.end-now())/1000),c.x,c.y-63)}
   else if(showBubble(b)){ctx.save();const y0=bubbleAt(b,t).y;ctx.translate(c.x,y0);ctx.scale(bk,bk);ctx.translate(-c.x,-y0);const y=y0;ell(c.x,y+14,6,2.5,'rgba(0,0,0,.25)');ell(c.x,y,12,12,S[d.res]>=capNow()?'#ff9a7a':'#fff6e4');ell(c.x,y,10,10,d.res=='oro'?'#d29b3e':'#8f5a32');
    if(d.res=='oro'){ctx.strokeStyle='#6a3e0e';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(c.x,y,4,0,5);ctx.stroke()}else{ctx.strokeStyle='#6fbf73';ctx.lineWidth=2;ln2(c.x+3,y-3,c.x+6,y-8);ln2(c.x+3,y-3,c.x+8,y-4)}ctx.lineWidth=1;ctx.restore()}});
- if(mode=='village'&&S.q.length&&S.q[0].end){const p=bateyPos(),q=S.q[0],f=1-(q.end-now())/(TR[q.k].t*1000);if(p){ctx.save();ctx.translate(p.x,p.y-52);ctx.scale(bk,bk);hpbar(0,0,f,'#a6ffa0');ctx.font='800 11px Alegreya Sans,sans-serif';ctx.textAlign='center';ctx.fillStyle='#000a';ctx.fillText(TR[q.k].n+(S.q.length>1?' +'+(S.q.length-1):''),1,-3);ctx.fillStyle='#fff6e4';ctx.fillText(TR[q.k].n+(S.q.length>1?' +'+(S.q.length-1):''),0,-4);ctx.restore()}}
+ if(mode=='village'&&S.q.length&&S.q[0].end){const p=bateyPos(),q=S.q[0],f=1-(q.end-now())/(TR[q.k].t*1000);if(p){ctx.save();ctx.translate(p.x,p.y-52);ctx.scale(bk,bk);hpbar(0,0,f,'#a6ffa0');ctx.font='800 11px system-ui,sans-serif';ctx.textAlign='center';ctx.fillStyle='#000a';ctx.fillText(TR[q.k].n+(S.q.length>1?' +'+(S.q.length-1):''),1,-3);ctx.fillStyle='#fff6e4';ctx.fillText(TR[q.k].n+(S.q.length>1?' +'+(S.q.length-1):''),0,-4);ctx.restore()}}
  if(mode=='battle'){B.L.forEach(b=>{if(b.hp>0&&b.hp<b.max){const c=P(bc(b).x,bc(b).y);hpbar(c.x,c.y-DEF[b.t].s*14-34,b.hp/b.max,'#e2553a')}});
   B.PR.forEach(p=>{const f=Math.min(1,p.t/p.dur),a=P(p.x,p.y),b=P(p.tx,p.ty),x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f-(p.z+(p.tz-p.z)*f)-Math.sin(f*Math.PI)*18;
    const f2=Math.min(1,f+.06),x2=a.x+(b.x-a.x)*f2,y2=a.y+(b.y-a.y)*f2-(p.z+(p.tz-p.z)*f2)-Math.sin(f2*Math.PI)*18,an=Math.atan2(y2-y,x2-x);
    ctx.strokeStyle=p.enemy?'#2a160a':'#f4e6c8';ctx.lineWidth=1.6;ln2(x-Math.cos(an)*7,y-Math.sin(an)*7,x+Math.cos(an)*3,y+Math.sin(an)*3);ctx.lineWidth=1})}
  FX.parts=FX.parts.filter(p=>(p.l-=dt)>0);FX.parts.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=150*dt;ctx.globalAlpha=Math.max(0,p.l);ell(p.x,p.y,p.r,p.r,p.col)});ctx.globalAlpha=1;
- FX.float=FX.float.filter(f=>(f.t+=dt)<1.2);FX.float.forEach(f=>{ctx.globalAlpha=1-f.t/1.2;ctx.font=`800 ${Math.max(16,19/z)}px Alegreya Sans,sans-serif`;ctx.textAlign='center';ctx.fillStyle='#000a';ctx.fillText(f.txt,f.x+1,f.y-f.t*30+1);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y-f.t*30)});ctx.globalAlpha=1}
+ FX.float=FX.float.filter(f=>(f.t+=dt)<1.2);FX.float.forEach(f=>{ctx.globalAlpha=1-f.t/1.2;ctx.font=`800 ${Math.max(16,19/z)}px system-ui,sans-serif`;ctx.textAlign='center';ctx.fillStyle='#000a';ctx.fillText(f.txt,f.x+1,f.y-f.t*30+1);ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y-f.t*30)});ctx.globalAlpha=1}
 
 /* ---------- iconos ---------- */
 const ICON={};
@@ -914,6 +930,7 @@ function closeSheet(){const had=sheetMode;sheetMode=null;sheet.classList.remove(
 let sheetPress=false;sheet.addEventListener('pointerdown',()=>sheetPress=true);addEventListener('pointerup',()=>setTimeout(()=>sheetPress=false,0));addEventListener('pointercancel',()=>sheetPress=false);
 function refreshSheet(force){if(!sheetMode||(sheetPress&&!force))return;let t='',h='';
  if(sheetMode==='workers'){t='Oficios del yucayeque';h=workerPanel()}
+ else if(sheetMode==='tech'){t='Mejoras del cacicazgo';h=techPanel()}
  else if(sheetMode==='journal'){t='Crónica de la aldea';h=journal()}
  else if(sheetMode=='build'){t='Construir';h=`<p class="desc">Constructores libres: ${builders()-busy()} de ${builders()} · Almacén: ${capNow()} por recurso</p><div class="grid">`+['bohio','conuco','batea','batey','atalaya','cemi'].map(k=>{const d=DEF[k],c=d.c[0],w=whyNot(k);
    return`<button class="card ${w?'off':''}" data-b="${k}"><img src="${ICON[k]}" alt=""><b>${d.n}</b>${cst(c[0],c[1])}<span class="k">${count(k)}/${LIM[k][cL()-1]} · ${fmt(c[2])}</span></button>`}).join('')+'</div>'}
@@ -928,28 +945,29 @@ function refreshSheet(force){if(!sheetMode||(sheetPress&&!force))return;let t=''
   if(b.t=='batey')st=`Capacidad del ejército ${d.army[Math.max(0,L-1)]}`;if(b.t=='atalaya')st=`Daño ${d.dmg[Math.max(0,L-1)]} por flecha · alcance ${d.rng} casillas`;if(b.t=='cemi')st=`+${Math.round(d.boost[Math.max(0,L-1)]*100)}% de Sustento en los conucos`;
   const nx=b.lvl<d.max?d.c[b.lvl]:null;
   if(d.rate){const boost=b.t=='conuco'?cemiBoost():0,rate=L0=>Math.round(d.rate[L0]*yieldFactor(b)*(1+boost)*60),res=RES[d.res],full=S[d.res]>=capNow(),ready=Math.floor(b.st);
-   const why=bld?'En obra: '+fmt((b.end-now())/1000):!nx?'Nivel máximo':b.lvl>=cL()?'Primero mejora el Caney del cacique':busy()>=builders()?'Todas las naborías ocupadas':S.sus<nx[0]?'Falta Sustento':S.oro<nx[1]?'Falta Oro':'';
+   const why=bld?'En obra: '+fmt((b.end-now())/1000):!nx?'Nivel máximo':b.lvl>=cL()?'Primero mejora el Caney del cacique':busy()>=builders()?'Todos los constructores ocupados':S.sus<nx[0]?'Falta Sustento':S.oro<nx[1]?'Falta Oro':'';
    h=`<div class="row"><img src="${ICON[b.t]}" alt="" style="width:72px;height:56px"><div style="flex:1"><p class="stat">Nivel ${b.lvl}${bld?' (en obra)':''} · ${rate(b.lvl-1)} ${res} por minuto por trabajador${boost?` (con cemí +${Math.round(boost*100)}%)`:''}</p><p class="desc">${yieldFactor(b)>1?'Terreno favorable +50% · ':''}Trabajadores asignados: ${roster().filter(w=>station(w).b===b).length} · Guarda hasta ${d.cap[b.lvl-1]} · Tu almacén: ${Math.floor(S[d.res])}/${capNow()}</p></div></div>
    <div class="ready"><span><b>${ready}</b> ${res} ${ready>=1?'listo para recoger':'(produciendo…)'}${full?'<br><span class="warn">Almacén lleno</span>':''}</span>${ready>=1&&!bld?`<button class="btn g ${full?'off':''}" data-act="col">Recoger</button>`:''}</div>
    <div class="fork"><button class="path ${why?'off':''}" data-act="up"><img src="${ICON[b.t]}" alt=""><b>Ampliar ${b.t=='conuco'?'el conuco':'la batea'}</b>${nx?`${cst(nx[0],nx[1])}<span class="k">Nivel ${b.lvl+1}: ${rate(b.lvl)} por minuto · ${fmt(nx[2])}</span>`:''}${why?`<span class="k warn">${why}</span>`:''}</button>
    <button class="path" data-act="batey"><img src="${ICON.guerrero}" alt=""><b>Preparar guerreros</b><span class="k">${bateyL()?`Ejército ${armyUsed()}/${armyCap()} · Guerrero ${cst(TR.guerrero.cs,0)}`:'Primero construye un Batey'}</span></button></div>`}
-  else h=`<div class="row"><img src="${ICON[b.t]}" alt="" style="width:84px;height:66px"><div style="flex:1"><p class="stat">Nivel ${b.lvl}${bld?' (en obra)':''}</p><p class="desc">${d.d}</p><p class="stat">${st}</p></div></div><div class="row">
+  else h=`<div class="row"><img src="${ICON[b.t]}" alt="" style="width:84px;height:66px"><div style="flex:1"><p class="stat">Nivel ${b.lvl}${bld?' (en obra)':''}</p><p class="desc">${d.d}</p><p class="stat">${st}</p></div></div><div class="row">${b.t=='caney'?'<button class="btn g" data-act="tech">Mejoras del cacicazgo</button>':''}
   ${bld?`<span class="stat">En obra: ${fmt((b.end-now())/1000)}</span>`:nx?`<button class="btn" data-act="up">Mejorar a nivel ${b.lvl+1} ${cst(nx[0],nx[1])} · ${fmt(nx[2])}</button>`:'<span class="stat">Nivel máximo</span>'}
 </div>`}
  else if(sheetMode=='opt'){t='Ajustes';const tg=(k,l,d)=>`<button class="btn d tog" data-opt="${k}" aria-pressed="${!!S.opt[k]}"><span>${l}<br><small class="desc">${d}</small></span><span class="st">${S.opt[k]?'Sí':'No'}</span></button>`,armed=performance.now()-resetArm<4000;
   h=tg('snd','Sonido','Tambores, golpes y monedas')+tg('shake','Temblor de pantalla','Sacudida al derribar edificios en la guazábara')+tg('calm','Reducir movimiento','Quita animaciones de fondo, temblores y destellos'+(RMq.matches?' (tu sistema ya lo pide)':''))
-  +`<h3 style="margin:6px 0 0;font:800 17px 'Alegreya SC',serif">Teclado</h3><dl class="keys"><dt>C · B · G</dt><dd>Construir · Batey · Guazábara</dd><dt>Q · E</dt><dd>Recorrer los edificios de la aldea</dd><dt>Flechas</dt><dd>Mover la vista, o la construcción al colocarla</dd><dt>Intro</dt><dd>Colocar la construcción</dd><dt>+ · −</dt><dd>Acercar · alejar</dd><dt>1 · 2 · 3</dt><dd>Elegir tropa en la guazábara</dd><dt>Esc</dt><dd>Cerrar o cancelar</dd></dl>`
+  +`<h3 style="margin:6px 0 0;font:normal 18px Georgia,serif">Teclado</h3><dl class="keys"><dt>C · B · G</dt><dd>Construir · Batey · Guazábara</dd><dt>O · J · M</dt><dd>Oficios · Crónica · Mejoras del cacicazgo</dd><dt>Q · E</dt><dd>Recorrer los edificios de la aldea</dd><dt>Flechas</dt><dd>Mover la vista, o la construcción al colocarla</dd><dt>Intro</dt><dd>Colocar la construcción</dd><dt>+ · −</dt><dd>Acercar · alejar</dd><dt>1 · 2 · 3</dt><dd>Elegir tropa en la guazábara</dd><dt>Esc</dt><dd>Cerrar o cancelar</dd></dl>`
   +`<button class="btn ${armed?'':'d'}" data-opt="reset">${armed?'Confirmar: borrar la aldea y empezar de cero':'Empezar una aldea nueva'}</button>`}
  else if(sheetMode=='result'&&B&&B.res){const r=B.res;t=r.st?'¡Victoria!':'Derrota';h=`<div class="stars">${'★'.repeat(r.st)}<span class="no">${'★'.repeat(3-r.st)}</span></div><p class="stat" style="text-align:center">${Math.round(r.pct*100)}% del yucayeque destruido</p>${r.nb?'<p class="stat" style="text-align:center;color:#a6ffa0">Nuevo récord contra este yucayeque</p>':''}
   <p style="text-align:center">Botín ${cst(r.gs,r.go)} · Legado ${r.lg>=0?'+':''}${r.lg}</p><div class="row" style="justify-content:center"><button class="btn g" data-act="home">Volver a la aldea</button></div>`}
  else{closeSheet();return}
  $('shT').textContent=t;if(force||h!==lastHTML){const a=document.activeElement,fi=shB.contains(a)?[...shB.querySelectorAll('button')].indexOf(a):-1;shB.innerHTML=h;lastHTML=h;
   if(fi>=0){const nb=shB.querySelectorAll('button')[fi]||shB.querySelector('button')||$('shX');try{nb.focus({preventScroll:true})}catch(e){}}}}
-shB.addEventListener('click',e=>{const el=e.target.closest('[data-person],[data-trade],[data-b],[data-tr],[data-war],[data-act],[data-opt]');if(!el)return;snd('tap');
- if(el.hasAttribute('data-person')){chosenWorker=+el.dataset.person;refreshSheet(true)}
+shB.addEventListener('click',e=>{const el=e.target.closest('[data-tech],[data-person],[data-trade],[data-b],[data-tr],[data-war],[data-act],[data-opt]');if(!el)return;snd('tap');
+ if(el.dataset.tech){research(el.dataset.tech)}
+ else if(el.hasAttribute('data-person')){chosenWorker=+el.dataset.person;refreshSheet(true)}
  else if(el.dataset.trade){changeTrade(chosenWorker,el.dataset.trade);refreshSheet(true)}
  else if(el.dataset.b)startPlace(el.dataset.b);else if(el.dataset.tr){train(el.dataset.tr);refreshSheet(true)}else if(el.dataset.war)startWar(+el.dataset.war);else if(el.dataset.opt)option(el.dataset.opt);
- else{const a=el.dataset.act;if(a==='field'){if(!S.b.some(b=>b.t==='conuco'&&b.end<=now())){toast('Primero termina un conuco');return}fieldOrder=chosenWorker;closeSheet();fit();showHUD()}if(a==='locate'){const w=roster()[chosenWorker];closeSheet();cam=P(w.x,w.y);clampCam();z=clampZ(Math.max(z,1.5))}if(a==='claim')claim();if(a==='village')closeSheet();if(a==='buildView')openSheet('build');if(a==='harvestView'){sel=S.b.find(b=>b.t==='conuco');const p=bc(sel);cam=P(p.x,p.y);openSheet('info')}if(a=='up')upgrade(sel);if(a=='col'){collect(sel);refreshSheet(true)}if(a=='batey'){sel=null;bateyL()?openSheet('train'):openSheet('build')}if(a=='buildbatey'){S.b.some(b=>b.t=='batey')?toast('El Batey estará listo en unos segundos'):startPlace('batey')}if(a=='home')goHome()}});
+ else{const a=el.dataset.act;if(a==='field'){if(!S.b.some(b=>b.t==='conuco'&&b.end<=now())){toast('Primero termina un conuco');return}fieldOrder=chosenWorker;closeSheet();fit();showHUD()}if(a==='locate'){const w=roster()[chosenWorker];closeSheet();cam=P(w.x,w.y);clampCam();z=clampZ(Math.max(z,1.5))}if(a==='claim')claim();if(a==='village')closeSheet();if(a==='buildView')openSheet('build');if(a==='harvestView'){sel=S.b.find(b=>b.t==='conuco');const p=bc(sel);cam=P(p.x,p.y);openSheet('info')}if(a=='up')upgrade(sel);if(a=='col'){collect(sel);refreshSheet(true)}if(a=='batey'){sel=null;bateyL()?openSheet('train'):openSheet('build')}if(a=='buildbatey'){S.b.some(b=>b.t=='batey')?toast('El Batey estará listo en unos segundos'):startPlace('batey')}if(a=='home')goHome();if(a=='tech')openTech()}});
 $('shX').onclick=()=>{if(sheetMode=='result'){goHome();return}sel=null;closeSheet()};
 $('bWorkers').onclick=()=>{sel=null;openSheet('workers')};
 $('chapter').onclick=()=>openSheet('journal');
@@ -1036,7 +1054,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const k=
  if(k=='Enter'&&placing&&!onBtn){e.preventDefault();confirmPlace();return}
  if(mode=='battle'){const i='123'.indexOf(k);if(i>=0&&B&&!B.done){B.sel=Object.keys(TR)[i];snd('tap');hud()}return}
  if(placing)return;const lk=k.toLowerCase();
- if(lk=='c')$('bBuild').click();else if(lk=='b')$('bTrain').click();else if(lk=='g')$('bWar').click();else if(lk=='q')cycle(-1);else if(lk=='e')cycle(1)});
+ if(lk=='c')$('bBuild').click();else if(lk=='b')$('bTrain').click();else if(lk=='g')$('bWar').click();else if(lk=='o')$('bWorkers').click();else if(lk=='j')$('chapter').click();else if(lk=='m')openTech();else if(lk=='q')cycle(-1);else if(lk=='e')cycle(1)});
 addEventListener('resize',resize);document.addEventListener('visibilitychange',save);addEventListener('pagehide',save);
 
 let last=performance.now(),hudT=0,saveT=0;
