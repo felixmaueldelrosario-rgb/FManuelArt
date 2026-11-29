@@ -140,6 +140,7 @@ const LIM = { bohio: [4, 7, 10], conuco: [4, 6, 9], batey: [1, 1, 1], atalaya: [
 const BUILD_MENU = ['bohio', 'conuco', 'batey', 'atalaya', 'cemi'];
 const res = { sus: 250, oro: 120 };
 const buildings = [];
+const FLAT = new Set(['conuco', 'batey']); // a ras de suelo: la gente camina por encima
 const V = map.village;
 let caney = null;
 
@@ -154,7 +155,7 @@ function addBuilding(t, gx, gy, done = false, lvl = 1) {
 function refreshBuildingView(b) {
   const stage = !b.done ? 'scaffold' : b.up ? 'upgrade' : 'done';
   const tx = btex(b.t, b.lvl, stage), p = iso(b.gx, b.gy);
-  if (!b.view) { b.view = new Container(); b.spr = new Sprite(tx.tex); b.view.addChild(b.spr); b.bar = new Graphics(); b.view.addChild(b.bar); objects.addChild(b.view); }
+  if (!b.view) { b.view = new Container(); b.spr = new Sprite(tx.tex); b.view.addChild(b.spr); b.bar = new Graphics(); b.view.addChild(b.bar); (FLAT.has(b.t) ? decals : objects).addChild(b.view); }
   b.spr.texture = tx.tex; b.spr.anchor.set(tx.ax, tx.ay); b.spr.scale.set(tx.k);
   b.view.position.set(p.x, p.y); b.view.zIndex = iso(b.gx + b.s, b.gy + b.s).y - 6;
 }
@@ -655,7 +656,17 @@ app.ticker.add((tk) => {
     if (wa && open(a.x - nx * wa / tot, a.y - ny * wa / tot)) { a.x -= nx * wa / tot; a.y -= ny * wa / tot; }
     if (wb && open(b.x + nx * wb / tot, b.y + ny * wb / tot)) { b.x += nx * wb / tot; b.y += ny * wb / tot; }
   }
-  for (const u of units) { const p = iso(u.x, u.y); u.view.position.set(p.x, p.y); u.view.zIndex = p.y; u.fig.scale.x = u.face; }
+  for (const u of units) {
+    const p = iso(u.x, u.y); let z = p.y;
+    // Orden de profundidad con casas grandes: quien ya pasó el borde frontal o lateral
+    // de la planta (en la cuadrícula) se dibuja delante, aunque sus pies estén más arriba en pantalla.
+    for (const b of buildings) {
+      if (FLAT.has(b.t) || u.x < b.gx - 1.5 || u.y < b.gy - 1.5 || u.x > b.gx + b.s + 1.5 || u.y > b.gy + b.s + 1.5) continue;
+      if (u.x >= b.gx + b.s || u.y >= b.gy + b.s) z = Math.max(z, b.view.zIndex + 1);
+      else z = Math.min(z, b.view.zIndex - 1);
+    }
+    u.view.position.set(p.x, p.y); u.view.zIndex = z; u.fig.scale.x = u.face;
+  }
 
   if (!RM()) for (const w of waveList) w.g.alpha = 0.12 + 0.35 * Math.max(0, Math.sin(time * 1.6 + w.ph));
   for (const m of markers) { m.t += dt; m.g.scale.set(1 + m.t * 1.2); m.g.alpha = Math.max(0, 1 - m.t / 0.7); }
