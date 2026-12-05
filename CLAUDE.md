@@ -33,3 +33,13 @@ La plataforma de Mundo Taíno tiene que ser atractiva y con identidad propia, nu
     - Estas skills están pensadas para aplicaciones de trabajo y piden interfaces sobrias. En Mundo Taíno se usan para la usabilidad, la accesibilidad y la calidad del movimiento, pero no para recortar la identidad visual: los marcos ornamentales, los dorados y los motivos taínos se mantienen.
 
 Esto no se trabaja todavía. Es una regla para cuando se trabaje en el juego.
+
+## Pendiente: escena de producto con Blender y PolyHaven
+
+Anotado el 5 de diciembre de 2026. Falta montar una escena de producto con el skill `polyhaven-scene-builder` (HDRI, suelo con textura, pedestal y objetos de decoración de PolyHaven).
+
+- **Dónde:** en Blender, desde la PC de Felix. Antes de empezar hay que abrir Blender con el complemento MCP y conectar la PC a la sesión. Sin eso no están las herramientas `download_polyhaven_asset` ni `get_scene_info`.
+- **Qué falta decidir:** el objeto de la escena que hace de producto (por ejemplo, un modelo 3D de una carta de Mundo Taíno) y la configuración (`showroom`, `outdoor`, `minimal`, `dramatic` o ajustes propios).
+- **Sugerencia:** si es para las cartas de Mundo Taíno, `dramatic` (con atardecer) o un pedestal dorado encajan con la estética de la serie.
+
+Cuando la escena esté hecha, se borra esta sección.
